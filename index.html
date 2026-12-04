@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generator Template Inspirasi Outfit JKT48</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#14182b;--ac:#4262b2;--bd:#d9deec}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#181c30;--tx:#eef0fa;--bd:#2a3050}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Poppins,system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:1100px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+h1{font-size:18px;margin:0 0 4px}
+.sub{font-size:12px;opacity:.7;margin:0 0 14px}
+#stage{position:relative;width:100%;max-width:640px;aspect-ratio:1/1;margin:0 auto;touch-action:none;cursor:grab;border-radius:8px;overflow:hidden}
+#stage.drag{cursor:grabbing}
+#cv{width:100%;height:100%;display:block}
+#guide{position:absolute;inset:0;pointer-events:none;display:none}
+#guide i{position:absolute;background:rgba(255,60,120,.9)}
+#guide .v{left:50%;top:0;bottom:0;width:1px}
+#guide .h{top:50%;left:0;right:0;height:1px}
+label{display:block;font-size:12px;font-weight:600;margin:12px 0 4px}
+input[type=text]{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:transparent;color:var(--tx);font:inherit;font-size:13px}
+input[type=range]{width:100%}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:13px}
+.row input{width:18px;height:18px;accent-color:var(--ac)}
+button{width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;font:inherit;font-weight:600;font-size:13px;cursor:pointer;background:var(--ac);color:#fff}
+button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>Preview 1080×1080</h1>
+    <p class="sub">Geser gambar dengan mouse/jari, scroll untuk zoom.</p>
+    <div id="stage"><canvas id="cv" width="1080" height="1080"></canvas><div id="guide"><i class="v"></i><i class="h"></i></div></div>
+  </div>
+  <div class="card">
+    <h1>Pengaturan</h1>
+    <label for="file">Gambar (disarankan 1080×1080)</label>
+    <input type="file" id="file" accept="image/*">
+    <label for="zoom">Zoom</label>
+    <input type="range" id="zoom" min="1" max="4" step="0.01" value="1">
+    <button class="sec" id="reset">Reset posisi &amp; zoom</button>
+    <div class="row"><span>Garis bantu tengah</span><input type="checkbox" id="tg"></div>
+    <div class="row"><span>Gradien gelap bawah</span><input type="checkbox" id="tgr" checked></div>
+    <label for="wmTop">Watermark atas</label>
+    <input type="text" id="wmTop" value="Inspirasi Outfit JKT48">
+    <label for="wmBot">Watermark bawah (website)</label>
+    <input type="text" id="wmBot" value="outfit.oshitive.com">
+    <label for="src">Sumber foto</label>
+    <input type="text" id="src" value="Sumber foto: @username">
+    <button id="dl">Download PNG</button>
+  </div>
+</div>
+<script>
+const W=1080,cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
+const $=id=>document.getElementById(id);
+let img=null,zoom=1,ox=0,oy=0;
+
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+function draw(){
+  ctx.clearRect(0,0,W,W);
+  ctx.fillStyle='#1a1e33';ctx.fillRect(0,0,W,W);
+  if(img){
+    const s=Math.max(W/img.width,W/img.height)*zoom,w=img.width*s,h=img.height*s;
+    ctx.drawImage(img,(W-w)/2+ox,(W-h)/2+oy,w,h);
+  }else{
+    ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='600 36px Poppins,sans-serif';ctx.textAlign='center';
+    ctx.fillText('Pilih gambar di panel pengaturan',W/2,W/2);
+  }
+  if($('tgr').checked){
+    const g=ctx.createLinearGradient(0,W*0.55,0,W);
+    g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.88)');
+    ctx.fillStyle=g;ctx.fillRect(0,W*0.55,W,W*0.45);
+  }
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  // wm atas (pill)
+  const top=$('wmTop').value.trim();
+  if(top){
+    ctx.font='700 34px Poppins,sans-serif';
+    const tw=ctx.measureText(top).width,pw=tw+64,ph=64;
+    ctx.fillStyle='#4262b2';rr((W-pw)/2,40,pw,ph,32);ctx.fill();
+    ctx.fillStyle='#fff';ctx.fillText(top,W/2,40+ph/2+2);
+  }
+  // wm bawah + sumber
+  ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=10;
+  const bot=$('wmBot').value.trim(),src=$('src').value.trim();
+  if(bot){ctx.fillStyle='#fff';ctx.font='700 40px Poppins,sans-serif';ctx.fillText(bot,W/2,src?992:1020);}
+  if(src){ctx.fillStyle='rgba(255,255,255,.88)';ctx.font='400 26px Poppins,sans-serif';ctx.fillText(src,W/2,1040);}
+  ctx.shadowBlur=0;
+}
+
+$('file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const i=new Image();i.onload=()=>{img=i;zoom=1;ox=oy=0;$('zoom').value=1;draw();};
+  i.src=URL.createObjectURL(f);
+};
+$('zoom').oninput=e=>{zoom=+e.target.value;draw();};
+$('reset').onclick=()=>{zoom=1;ox=oy=0;$('zoom').value=1;draw();};
+$('tg').onchange=e=>{$('guide').style.display=e.target.checked?'block':'none';};
+['tgr','wmTop','wmBot','src'].forEach(id=>$(id).addEventListener('input',draw));
+
+let drag=null;
+stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ox,oy};stage.setPointerCapture(e.pointerId);stage.classList.add('drag');});
+stage.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const k=W/stage.clientWidth;
+  ox=drag.ox+(e.clientX-drag.x)*k;oy=drag.oy+(e.clientY-drag.y)*k;draw();
+});
+['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,()=>{drag=null;stage.classList.remove('drag');}));
+stage.addEventListener('wheel',e=>{
+  e.preventDefault();
+  zoom=Math.min(4,Math.max(1,zoom+(e.deltaY<0?0.05:-0.05)));
+  $('zoom').value=zoom;draw();
+},{passive:false});
+
+$('dl').onclick=()=>{
+  draw();
+  cv.toBlob(b=>{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download='inspirasi-outfit-jkt48.png';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  },'image/png');
+};
+
+draw();
+if(document.fonts){Promise.all([document.fonts.load('700 34px Poppins'),document.fonts.load('400 26px Poppins')]).then(draw).catch(()=>{});}
+</script>
+</body>
+</html>
