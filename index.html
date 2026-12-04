@@ -53,7 +53,7 @@ button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd)}
     <input type="text" id="wmBot" value="outfit.oshitive.com">
     <label for="src">Sumber foto</label>
     <input type="text" id="src" value="Sumber foto: @username">
-    <label for="fname">Nama file (tanpa .png)</label>
+    <label for="fname">Nama file (otomatis + 7 angka acak, tanpa .png)</label>
     <input type="text" id="fname" value="inspirasi-outfit-jkt48" placeholder="inspirasi-outfit-jkt48">
     <button id="dl">Download PNG</button>
   </div>
@@ -127,7 +127,8 @@ $('dl').onclick=()=>{
     const a=document.createElement('a');
     let n=$('fname').value.trim().replace(/\.png$/i,'').replace(/[\\/:*?"<>|]+/g,'-');
     if(!n)n='inspirasi-outfit-jkt48';
-    a.href=URL.createObjectURL(b);a.download=n+'.png';a.click();
+    const rnd=String(Math.floor(Math.random()*1e7)).padStart(7,'0');
+    a.href=URL.createObjectURL(b);a.download=n+'-'+rnd+'.png';a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   },'image/png');
 };
