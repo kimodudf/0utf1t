@@ -616,4 +616,381 @@ button.ctrl-btn.on {
 
   /* Meja saji tambahan di depan */
   box(1.96, 0.028, 0.24, woodMat(2, 0.3, false), 0, 1.05, 0.62, cartRoot);
-  box(1.96, 0.035, 0.
+  box(1.96, 0.035, 0.03, trimMat, 0, 1.03, 0.73, cartRoot);
+  [-0.75, 0, 0.75].forEach(function(sx) {
+    stick([sx, 0.86, 0.48], [sx, 1.035, 0.71], 0.015, trimMat, cartRoot);
+  });
+
+  /* =========================================================
+     3. VARIASI KONSTRUKSI ATAS & ATAP GEROBAK TRADISIONAL
+     ========================================================= */
+  var variantGroup = new THREE.Group();
+  cartRoot.add(variantGroup);
+
+  var glassPivot = null;
+  var backFlapPivot = null;
+  var awningPivot = null;
+  var awningEndPts = [];
+  var awningProps = [];
+
+  function clearGroup(g) {
+    while (g.children.length > 0) {
+      g.remove(g.children[0]);
+    }
+  }
+
+  function buildTopStructure(modelId) {
+    clearGroup(variantGroup);
+    glassPivot = null;
+    backFlapPivot = null;
+    awningPivot = null;
+    awningEndPts = [];
+    awningProps = [];
+
+    /* 4 Tiang Utama Kayu */
+    var postH = modelId === 'gorengan' ? 1.05 : 1.12;
+    [[0.95, 0.46], [-0.95, 0.46], [0.95, -0.46], [-0.95, -0.46]].forEach(function(p) {
+      var h = (modelId === 'gorengan' && p[1] < 0) ? 0.92 : postH;
+      box(0.055, h, 0.055, trimMat, p[0], 1.07 + h / 2, p[1], variantGroup);
+    });
+
+    if (modelId === 'bakso') {
+      /* --- MODEL 1: GEROBAK BAKSO / MIE AYAM (ATAP LIMAS & ETALASE KACA) --- */
+      /* Dinding kayu samping kiri & belakang atas */
+      box(0.03, 1.08, 0.92, woodMat(1, 1, true), -0.96, 1.61, 0, variantGroup);
+      box(1.92, 0.24, 0.03, woodMat(2, 0.3, false), 0, 2.04, -0.46, variantGroup);
+      box(0.36, 0.84, 0.03, woodMat(0.4, 1, true), -0.76, 1.50, -0.46, variantGroup);
+      box(0.36, 0.84, 0.03, woodMat(0.4, 1, true), 0.76, 1.50, -0.46, variantGroup);
+
+      /* Klep jendela belakang kayu */
+      backFlapPivot = new THREE.Group();
+      backFlapPivot.position.set(0, 1.92, -0.475);
+      variantGroup.add(backFlapPivot);
+      box(1.16, 0.82, 0.025, woodMat(1.2, 1, false), 0, -0.41, 0, backFlapPivot);
+      box(1.18, 0.03, 0.035, trimMat, 0, -0.82, 0, backFlapPivot);
+
+      /* Etalase Kaca Kayu di sisi kanan meja */
+      glassPivot = new THREE.Group();
+      glassPivot.position.set(0.95, 1.95, 0);
+      variantGroup.add(glassPivot);
+      box(0.02, 0.86, 0.86, glassMat, 0, -0.44, 0, glassPivot);
+      box(0.035, 0.035, 0.88, trimMat, 0, -0.87, 0, glassPivot);
+      box(0.035, 0.88, 0.035, trimMat, 0, -0.44, 0.43, glassPivot);
+      box(0.035, 0.88, 0.035, trimMat, 0, -0.44, -0.43, glassPivot);
+
+      /* Rak kayu dalam untuk mangkuk & botol bumbu */
+      box(1.75, 0.025, 0.24, woodMat(1.8, 0.3, false), 0, 1.56, -0.32, variantGroup);
+      [-0.82, 0.82].forEach(function(rx) {
+        box(0.025, 0.28, 0.025, trimMat, rx, 1.42, -0.42, variantGroup);
+      });
+
+      /* Atap Limas Tradisional Indonesia */
+      box(2.16, 0.05, 1.16, trimMat, 0, 2.20, 0, variantGroup);
+      var roofGeo = new THREE.ConeGeometry(1.52, 0.38, 4);
+      var roofMesh = addMesh(roofGeo, zincRoofMat, 0, 2.41, 0, variantGroup);
+      roofMesh.rotation.y = Math.PI / 4;
+      roofMesh.scale.set(1.02, 1, 0.56);
+      /* Bubungan kayu atap limas */
+      box(0.95, 0.04, 0.05, trimMat, 0, 2.60, 0, variantGroup);
+
+      /* Kanopi / Awning kayu lipat depan */
+      buildFrontAwning(1.94, 1.92, 0.48);
+
+    } else if (modelId === 'angkringan') {
+      /* --- MODEL 2: GEROBAK ANGKRINGAN KLASIK (ATAP PELANA TERBUKA) --- */
+      /* Konstruksi lebih terbuka di sisi kanan & depan agar pembeli mudah memilih lauk */
+      box(0.03, 0.96, 0.92, woodMat(1, 1, true), -0.96, 1.56, 0, variantGroup);
+      box(1.92, 0.22, 0.03, woodMat(2, 0.3, false), 0, 2.02, -0.46, variantGroup);
+
+      /* Papan kayu silang dekoratif konstruksi khas angkringan */
+      stick([-0.95, 1.12, -0.45], [-0.45, 1.90, -0.45], 0.018, trimMat, variantGroup);
+      stick([0.95, 1.12, -0.45], [0.45, 1.90, -0.45], 0.018, trimMat, variantGroup);
+
+      /* Rak gantung atas untuk gelas & bungkus */
+      box(1.78, 0.025, 0.26, woodMat(1.8, 0.3, false), 0, 1.62, -0.31, variantGroup);
+
+      /* Atap Pelana (Segitiga Tradisional Jawa) */
+      box(2.18, 0.045, 1.18, trimMat, 0, 2.18, 0, variantGroup);
+      /* Kuda-kuda kayu segitiga di kiri & kanan */
+      [-0.96, 0.96].forEach(function(gx) {
+        stick([gx, 2.20, -0.56], [gx, 2.56, 0], 0.025, trimMat, variantGroup);
+        stick([gx, 2.20, 0.56], [gx, 2.56, 0], 0.025, trimMat, variantGroup);
+      });
+      /* Balok nok (bubungan) */
+      box(2.22, 0.045, 0.045, trimMat, 0, 2.56, 0, variantGroup);
+      /* Bidang atap pelana depan & belakang */
+      var slopeF = box(2.20, 0.025, 0.70, zincRoofMat, 0, 2.38, 0.29, variantGroup);
+      slopeF.rotation.x = 0.56;
+      var slopeB = box(2.20, 0.025, 0.70, zincRoofMat, 0, 2.38, -0.29, variantGroup);
+      slopeB.rotation.x = -0.56;
+
+      /* Terpal / Kanopi lipat depan */
+      buildFrontAwning(1.94, 1.92, 0.48);
+
+    } else if (modelId === 'gorengan') {
+      /* --- MODEL 3: GEROBAK SATE & GORENGAN (ATAP MIRING & CEROBONG ASAP) --- */
+      /* Dinding papan kayu rapat di 3 sisi dengan bukaan saji di depan */
+      box(0.03, 1.04, 0.92, woodMat(1, 1, false), -0.96, 1.59, 0, variantGroup);
+      box(0.03, 0.98, 0.92, woodMat(1, 1, false), 0.96, 1.56, 0, variantGroup);
+      box(1.92, 0.92, 0.03, woodMat(2, 1, false), 0, 1.53, -0.46, variantGroup);
+
+      /* Rak display bertingkat dari bilah kayu di atas meja */
+      box(1.50, 0.025, 0.32, woodMat(1.5, 0.4, false), 0, 1.32, -0.24, variantGroup);
+      [-0.70, 0.70].forEach(function(rx) {
+        box(0.025, 0.25, 0.025, trimMat, rx, 1.19, -0.36, variantGroup);
+        box(0.025, 0.25, 0.025, trimMat, rx, 1.19, -0.12, variantGroup);
+      });
+
+      /* Atap Miring Satu Sisi (Mono-pitch) khas warung kaki lima */
+      var slantRoof = box(2.22, 0.04, 1.24, zincRoofMat, 0, 2.08, 0, variantGroup);
+      slantRoof.rotation.x = 0.14;
+      var slantTrim = box(2.24, 0.05, 1.26, trimMat, 0, 2.06, 0, variantGroup);
+      slantTrim.rotation.x = 0.14;
+
+      /* Cerobong ventilasi asap kecil di sudut belakang atap */
+      cyl(0.06, 0.07, 0.34, ironMat, -0.72, 2.18, -0.32, variantGroup, 14);
+      addMesh(new THREE.ConeGeometry(0.11, 0.08, 14), ironMat, -0.72, 2.38, -0.32, variantGroup);
+
+      /* Kanopi kayu lipat depan */
+      buildFrontAwning(1.94, 1.88, 0.48);
+    }
+
+    /* Peralatan saji sederhana di atas meja (tanpa tulisan merek) */
+    addPropsOnTable(modelId);
+  }
+
+  function buildFrontAwning(width, heightY, posZ) {
+    var L = 0.50;
+    awningPivot = new THREE.Group();
+    awningPivot.position.set(0, heightY, posZ);
+    variantGroup.add(awningPivot);
+
+    var panel = box(width, 0.024, L, woodMat(2, 0.6, false), 0, 0, L / 2, awningPivot);
+    box(width + 0.02, 0.04, 0.03, trimMat, 0, 0, L, awningPivot);
+
+    [0.88, -0.88].forEach(function(px) {
+      var ep = new THREE.Object3D();
+      ep.position.set(px, 0, L);
+      awningPivot.add(ep);
+      awningEndPts.push(ep);
+      awningProps.push(stick([px, heightY - 0.18, posZ], [px, heightY, posZ + L], 0.012, ironMat, variantGroup));
+    });
+  }
+
+  function addPropsOnTable(modelId) {
+    /* Tumpukan mangkuk / piring keramik polos & toples kaca di atas meja */
+    var ceramicMat = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.35 });
+    for (var i = 0; i < 4; i++) {
+      cyl(0.085, 0.055, 0.045, ceramicMat, 0.72, 1.095 + i * 0.042, 0.15, variantGroup, 16);
+    }
+    /* Toples kaca bening */
+    cyl(0.075, 0.075, 0.18, glassMat, -0.72, 1.16, -0.22, variantGroup, 16);
+    cyl(0.078, 0.078, 0.02, trimMat, -0.72, 1.255, -0.22, variantGroup, 16);
+
+    if (modelId === 'angkringan') {
+      /* Ceret / teko air panas tradisional di atas meja */
+      cyl(0.08, 0.10, 0.19, steelMat, -0.35, 1.17, 0.05, variantGroup, 18);
+      cyl(0.04, 0.04, 0.02, ironMat, -0.35, 1.27, 0.05, variantGroup, 12);
+    }
+  }
+
+  /* =========================================================
+     4. RODA KAYU/BESI TRADISIONAL & PEGANGAN DORONG
+     ========================================================= */
+  function buildBigWheel(z) {
+    var wg = new THREE.Group();
+    wg.position.set(-0.42, 0.34, z);
+    cartRoot.add(wg);
+
+    /* Ban karet luar & pelek besi */
+    addMesh(new THREE.TorusGeometry(0.295, 0.042, 10, 36), ironMat, 0, 0, 0, wg);
+    addMesh(new THREE.TorusGeometry(0.25, 0.014, 8, 36), trimMat, 0, 0, 0, wg);
+    /* Jari-jari roda */
+    for (var i = 0; i < 10; i++) {
+      var spoke = box(0.50, 0.012, 0.012, trimMat, 0, 0, 0, wg);
+      spoke.rotation.z = (i * Math.PI) / 10;
+    }
+    cyl(0.045, 0.045, 0.08, ironMat, 0, 0, 0, wg, 14).rotation.x = Math.PI / 2;
+  }
+  buildBigWheel(0.55);
+  buildBigWheel(-0.55);
+  /* As roda utama */
+  cyl(0.022, 0.022, 1.16, ironMat, -0.42, 0.34, 0, cartRoot, 12).rotation.x = Math.PI / 2;
+
+  /* Roda kecil penyangga depan/kanan + kaki penyangga kayu */
+  [0.38, -0.38].forEach(function(z) {
+    cyl(0.02, 0.02, 0.26, ironMat, 0.82, 0.29, z, cartRoot, 12);
+    box(0.06, 0.13, 0.065, ironMat, 0.82, 0.19, z, cartRoot);
+    cyl(0.085, 0.085, 0.045, ironMat, 0.82, 0.085, z, cartRoot, 16).rotation.x = Math.PI / 2;
+  });
+
+  /* Pegangan dorong kayu & besi di sisi kiri */
+  [0.36, -0.36].forEach(function(z) {
+    stick([-0.98, 0.52, z], [-1.46, 0.86, z], 0.022, trimMat, cartRoot);
+  });
+  cyl(0.026, 0.026, 0.82, trimMat, -1.46, 0.86, 0, cartRoot, 14).rotation.x = Math.PI / 2;
+
+  /* Inisialisasi tekstur & model awal */
+  updateAllWoodTextures();
+  buildTopStructure(curModel.id);
+
+  /* =========================================================
+     5. KONTROL UI INTERAKTIF
+     ========================================================= */
+  var modelsRow = document.getElementById('models');
+  MODELS.forEach(function(m, idx) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ctrl-btn' + (idx === 0 ? ' on' : '');
+    b.textContent = m.name;
+    b.onclick = function() {
+      curModel = m;
+      buildTopStructure(m.id);
+      renderMenu();
+      modelsRow.querySelectorAll('button').forEach(function(x) { x.classList.remove('on'); });
+      b.classList.add('on');
+    };
+    modelsRow.appendChild(b);
+  });
+
+  var woodsRow = document.getElementById('woods');
+  WOODS.forEach(function(w, idx) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ctrl-btn' + (idx === 0 ? ' on' : '');
+    b.innerHTML = '<span class="sw" style="background:' + w.base + '"></span>' + w.name;
+    b.onclick = function() {
+      curWood = w;
+      updateAllWoodTextures();
+      woodsRow.querySelectorAll('button').forEach(function(x) { x.classList.remove('on'); });
+      b.classList.add('on');
+    };
+    woodsRow.appendChild(b);
+  });
+
+  /* Kamera & OrbitControls */
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.target.set(0, 1.05, 0);
+  controls.minDistance = 2.1;
+  controls.maxDistance = 8.0;
+  controls.maxPolarAngle = Math.PI / 2 - 0.02;
+  controls.autoRotate = true;
+  controls.autoRotateSpeed = 1.4;
+
+  function setView(x, y, z) {
+    camera.position.set(x, y, z);
+    controls.target.set(0, 1.05, 0);
+    controls.update();
+  }
+  setView(3.2, 1.85, 3.6);
+
+  var autoBtn = document.getElementById('autoBtn');
+  var awnBtn = document.getElementById('awnBtn');
+  var doorBtn = document.getElementById('doorBtn');
+  var allBtn = document.getElementById('allBtn');
+
+  function setAuto(v) {
+    controls.autoRotate = v;
+    autoBtn.classList.toggle('on', v);
+  }
+  controls.addEventListener('start', function() { setAuto(false); });
+  autoBtn.onclick = function() { setAuto(!controls.autoRotate); };
+
+  /* Status animasi bukaan */
+  var aw = 1, awT = 1;
+  var doorP = 0, doorT = 0;
+  var extraP = 0, extraT = 0;
+
+  function syncButtons() {
+    doorBtn.classList.toggle('on', !!doorT);
+    doorBtn.textContent = doorT ? 'Tutup Pintu Tungku' : 'Buka Pintu Tungku';
+
+    awnBtn.classList.toggle('on', !!awT);
+    awnBtn.textContent = awT ? 'Kanopi Terbuka' : 'Kanopi Tertutup';
+
+    var allOpen = awT && doorT && extraT;
+    allBtn.classList.toggle('on', !!allOpen);
+    allBtn.textContent = allOpen ? 'Tutup Semua' : 'Buka Semua';
+  }
+
+  doorBtn.onclick = function() {
+    doorT = doorT ? 0 : 1;
+    syncButtons();
+  };
+  awnBtn.onclick = function() {
+    awT = awT ? 0 : 1;
+    syncButtons();
+  };
+  allBtn.onclick = function() {
+    var next = (awT && doorT && extraT) ? 0 : 1;
+    awT = doorT = extraT = next;
+    syncButtons();
+  };
+  syncButtons();
+
+  document.getElementById('vf').onclick = function() { setAuto(false); setView(0, 1.25, 4.6); };
+  document.getElementById('vs').onclick = function() { setAuto(false); setView(4.6, 1.25, 0); };
+  document.getElementById('vt').onclick = function() { setAuto(false); setView(0, 6.6, 0.01); };
+  document.getElementById('vr').onclick = function() { setAuto(true); setView(3.2, 1.85, 3.6); };
+
+  function resize() {
+    var w = wrap.clientWidth;
+    var h = wrap.clientHeight;
+    if (w > 0 && h > 0) {
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* Loop Animasi */
+  var openAng = -Math.PI * 24 / 180;
+  var shutAng = Math.PI / 2;
+  var tmpVec = new THREE.Vector3();
+
+  (function loop() {
+    requestAnimationFrame(loop);
+
+    aw += (awT - aw) * 0.08;
+    doorP += (doorT - doorP) * 0.08;
+    extraP += (extraT - extraP) * 0.08;
+
+    /* Animasi Pintu Depan Kabinet Tungku (membuka keluar 110 derajat) */
+    frontDoors.forEach(function(d) {
+      d.rotation.y = -d.userData.dir * (Math.PI * 110 / 180) * doorP;
+    });
+
+    /* Animasi etalase kaca & klep belakang (jika ada pada model aktif) */
+    if (glassPivot) {
+      glassPivot.rotation.z = (Math.PI * 75 / 180) * extraP;
+    }
+    if (backFlapPivot) {
+      backFlapPivot.rotation.x = (Math.PI * 80 / 180) * extraP;
+    }
+
+    /* Animasi Kanopi Depan */
+    if (awningPivot) {
+      awningPivot.rotation.x = shutAng + (openAng - shutAng) * aw;
+      awningPivot.updateMatrixWorld(true);
+      awningProps.forEach(function(p, idx) {
+        if (awningEndPts[idx]) {
+          awningEndPts[idx].getWorldPosition(tmpVec);
+          var px = idx ? -0.88 : 0.88;
+          var baseH = curModel.id === 'gorengan' ? 1.70 : 1.74;
+          updStick(p, new THREE.Vector3(px, baseH, 0.48), tmpVec.clone());
+          p.visible = aw > 0.05;
+        }
+      });
+    }
+
+    controls.update();
+    renderer.render(scene, camera);
+  })();
+})();
+</script>
+</body>
+</html>
