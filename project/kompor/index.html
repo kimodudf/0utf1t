@@ -237,7 +237,7 @@ button.ctrl-btn.on {
 <main>
   <header>
     <h1>Gerobak Makanan Tradisional Indonesia 3D 360°</h1>
-    <p class="sub">Panjang 2,2 m × lebar 1 m · Kanopi &amp; meja saji menutup setengah-setengah · Penutup meja kompor lepas-pasang · Tungku di kompartemen dalam</p>
+    <p class="sub">Panjang 2,2 m × lebar 1 m · Atap miring ke depan · Kanopi &amp; meja saji menutup setengah-setengah · Roda besar depan &amp; kaki penyangga kayu belakang</p>
   </header>
 
   <div class="stage-layout" id="stageLayout">
@@ -264,7 +264,7 @@ button.ctrl-btn.on {
     <div class="row" id="woods"><label>Warna Kayu</label></div>
     <div class="row">
       <label>Bukaan Gerobak</label>
-      <button type="button" class="ctrl-btn on" id="awnBtn">Kanopi Atas: Terbuka</button>
+      <button type="button" class="ctrl-btn on" id="awnBtn">Kanopi Depan: Terbuka</button>
       <button type="button" class="ctrl-btn on" id="flapBtn">Meja Depan: Terbuka</button>
       <button type="button" class="ctrl-btn" id="stoveLidBtn">Penutup Atas Kompor: Terpasang</button>
       <button type="button" class="ctrl-btn" id="doorBtn">Pintu Tungku Bawah: Tertutup</button>
@@ -377,13 +377,13 @@ button.ctrl-btn.on {
   renderer.setClearColor(dark ? 0x1c1510 : 0xefe5d6);
   wrap.appendChild(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight(0xfff5e4, 0x5c4938, 0.92));
+  scene.add(new THREE.HemisphereLight(0xfff5e4, 0x5c4938, 0.95));
   var sun = new THREE.DirectionalLight(0xfff8ee, 0.85);
-  sun.position.set(3.5, 6.5, 4.5);
+  sun.position.set(-3.5, 6.5, -4.5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   var sc = sun.shadow.camera;
-  sc.left = -3.2; sc.right = 3.2; sc.top = 3.2; sc.bottom = -3.2;
+  sc.left = -3.4; sc.right = 3.4; sc.top = 3.4; sc.bottom = -3.4;
   scene.add(sun);
 
   /* Generator Tekstur Serat Kayu Alami Prosedural */
@@ -458,7 +458,6 @@ button.ctrl-btn.on {
   var steelMat = new THREE.MeshStandardMaterial({ color: 0xcfd4d8, roughness: 0.35, metalness: 0.75 });
   var brassMat = new THREE.MeshStandardMaterial({ color: 0xb58938, roughness: 0.4, metalness: 0.7 });
   var glassMat = new THREE.MeshStandardMaterial({ color: 0xd9eef7, transparent: true, opacity: 0.32, roughness: 0.12 });
-  var zincRoofMat = new THREE.MeshStandardMaterial({ color: 0x7a7672, roughness: 0.6, metalness: 0.45 });
 
   function addMesh(geo, mat, x, y, z, parent) {
     var m = new THREE.Mesh(geo, mat);
@@ -499,11 +498,12 @@ button.ctrl-btn.on {
   ground.castShadow = false;
 
   /* =========================================================
-     1. RANGKA BAWAH (PANJANG 2.2 METER) & KABINET TUNGKU DALAM
+     ORIENTASI GEROBAK (PANJANG 2.2 METER):
+     - Sisi Kiri (x = -1.10)  : Ujung Depan Gerobak (tempat Roda Besar berada)
+     - Sisi Kanan (x = +1.10) : Ujung Belakang Gerobak (sisi Pengemudi: Pegangan & Kaki Penyangga Kayu)
+     - Sisi z = -0.47         : Sisi Depan Pembeli (Bukaan utama, Kanopi Depan & Meja Depan)
+     - Sisi z = +0.47         : Sisi Belakang Penjual (Pintu Kabinet Tungku di bagian bawah)
      ========================================================= */
-  var CART_LEN = 2.2; /* Panjang gerobak diperpanjang dari 2.0m menjadi 2.2m */
-  var HALF_L = CART_LEN / 2; /* 1.10 */
-
   var cartRoot = new THREE.Group();
   scene.add(cartRoot);
 
@@ -513,36 +513,36 @@ button.ctrl-btn.on {
 
   /* Lantai kabinet dalam */
   box(2.12, 0.03, 0.92, darkWoodMat, 0, 0.49, 0, cartRoot);
-  /* Pelat seng tahan panas di lantai kompartemen tungku (sisi kiri x: -0.96 s/d 0.14) */
-  box(1.12, 0.012, 0.78, steelMat, -0.40, 0.51, 0, cartRoot);
+  /* Pelat seng tahan panas di lantai kompartemen tungku (sisi kanan x: -0.14 s/d 0.96) */
+  box(1.12, 0.012, 0.78, steelMat, 0.40, 0.51, 0, cartRoot);
 
-  /* Dinding Samping Kiri & Kanan Kabinet Bawah (x = ±1.06) */
+  /* Dinding Samping Ujung Depan (x = -1.06) & Ujung Belakang Pengemudi (x = +1.06) */
   box(0.035, 0.56, 0.96, woodMat(1, 1, false), -1.06, 0.76, 0, cartRoot);
   box(0.035, 0.56, 0.96, woodMat(1, 1, false), 1.06, 0.76, 0, cartRoot);
 
-  /* Dinding Belakang Kabinet Bawah (z = -0.47, lebar 2.16m) */
+  /* Dinding Kabinet Bawah Sisi Pembeli (z = -0.47, lebar 2.16m) */
   box(2.16, 0.56, 0.035, woodMat(2.2, 1, false), 0, 0.76, -0.47, cartRoot);
 
-  /* Sekat pemisah di dalam kabinet bawah (antara ruang tungku kiri & ruang penyimpanan kanan) */
-  box(0.025, 0.52, 0.88, darkWoodMat, 0.24, 0.75, 0, cartRoot);
-  /* Rak penyimpanan sebelah kanan di dalam kabinet (x: 0.24 s/d 1.06) */
-  box(0.78, 0.025, 0.86, darkWoodMat, 0.64, 0.74, 0, cartRoot);
+  /* Sekat pemisah di dalam kabinet bawah (antara ruang penyimpanan kiri & ruang tungku kanan) */
+  box(0.025, 0.52, 0.88, darkWoodMat, -0.24, 0.75, 0, cartRoot);
+  /* Rak penyimpanan sebelah kiri di dalam kabinet (x: -1.06 s/d -0.24) */
+  box(0.78, 0.025, 0.86, darkWoodMat, -0.64, 0.74, 0, cartRoot);
 
-  /* Panel Depan Kabinet Bawah (z = +0.47):
-     - Sisi kanan tetap tertutup papan kayu (x: 0.24 s/d 1.06, lebar 0.82m)
-     - Sisi kiri-tengah (x: -1.04 s/d 0.24) adalah PINTU BUKAAN DEPAN untuk mengakses tungku kompor di dalam */
-  box(0.82, 0.56, 0.035, woodMat(0.85, 1, false), 0.65, 0.76, 0.47, cartRoot);
+  /* Panel Kabinet Bawah Sisi Penjual (z = +0.47):
+     - Sisi kiri tetap tertutup papan kayu (x: -1.06 s/d -0.24)
+     - Sisi kanan-tengah (x: -0.24 s/d +1.04) adalah PINTU BUKAAN untuk mengakses tungku kompor di dalam */
+  box(0.82, 0.56, 0.035, woodMat(0.85, 1, false), -0.65, 0.76, 0.47, cartRoot);
   /* Lis bingkai bukaan pintu kompor */
-  box(1.30, 0.03, 0.04, trimMat, -0.40, 1.025, 0.475, cartRoot);
-  box(1.30, 0.03, 0.04, trimMat, -0.40, 0.495, 0.475, cartRoot);
-  box(0.03, 0.56, 0.04, trimMat, -1.045, 0.76, 0.475, cartRoot);
-  box(0.03, 0.56, 0.04, trimMat, 0.24, 0.76, 0.475, cartRoot);
+  box(1.30, 0.03, 0.04, trimMat, 0.40, 1.025, 0.475, cartRoot);
+  box(1.30, 0.03, 0.04, trimMat, 0.40, 0.495, 0.475, cartRoot);
+  box(0.03, 0.56, 0.04, trimMat, -0.24, 0.76, 0.475, cartRoot);
+  box(0.03, 0.56, 0.04, trimMat, 1.045, 0.76, 0.475, cartRoot);
 
-  /* Sepasang Pintu Depan Kabinet Tungku Berengsel (Kiri & Kanan) */
+  /* Sepasang Pintu Kabinet Tungku Berengsel (Kiri & Kanan) */
   var frontDoors = [];
   var doorSpecs = [
-    { hingeX: -1.03, dir: 1 },
-    { hingeX: 0.225, dir: -1 }
+    { hingeX: -0.225, dir: 1 },
+    { hingeX: 1.03, dir: -1 }
   ];
   doorSpecs.forEach(function(spec) {
     var pivot = new THREE.Group();
@@ -569,9 +569,9 @@ button.ctrl-btn.on {
   });
 
   /* =========================================================
-     TUNGKU KOMPOR DI DALAM KOMPARTEMEN BAWAH (POSISI x = -0.50)
+     TUNGKU KOMPOR DI DALAM KOMPARTEMEN BAWAH (POSISI x = +0.50)
      ========================================================= */
-  var STOVE_X = -0.50;
+  var STOVE_X = 0.50;
   var stoveGroup = new THREE.Group();
   stoveGroup.position.set(STOVE_X, 0.516, 0.02);
   cartRoot.add(stoveGroup);
@@ -595,31 +595,28 @@ button.ctrl-btn.on {
     }
   });
 
-  /* Panci / dandang di atas tungku kiri */
+  /* Panci / dandang di atas tungku kanan */
   var potMat = new THREE.MeshStandardMaterial({ color: 0xb8bec2, roughness: 0.35, metalness: 0.7 });
-  cyl(0.145, 0.14, 0.15, potMat, -0.19, 0.315, 0, stoveGroup, 22);
-  cyl(0.15, 0.15, 0.015, potMat, -0.19, 0.395, 0, stoveGroup, 22);
-  cyl(0.02, 0.02, 0.025, ironMat, -0.19, 0.41, 0, stoveGroup, 12);
+  cyl(0.145, 0.14, 0.15, potMat, 0.19, 0.315, 0, stoveGroup, 22);
+  cyl(0.15, 0.15, 0.015, potMat, 0.19, 0.395, 0, stoveGroup, 22);
+  cyl(0.02, 0.02, 0.025, ironMat, 0.19, 0.41, 0, stoveGroup, 12);
 
-  /* Tabung gas elpiji 3kg di samping kanan tungku di dalam kabinet */
+  /* Tabung gas elpiji 3kg di samping kiri tungku di dalam kabinet */
   var gasMat = new THREE.MeshStandardMaterial({ color: 0x3b6e3c, roughness: 0.55, metalness: 0.25 });
-  cyl(0.125, 0.125, 0.26, gasMat, 0.56, 0.14, -0.05, stoveGroup, 20);
-  addMesh(new THREE.SphereGeometry(0.125, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), gasMat, 0.56, 0.26, -0.05, stoveGroup);
-  cyl(0.075, 0.075, 0.05, gasMat, 0.56, 0.39, -0.05, stoveGroup, 16);
-  cyl(0.02, 0.02, 0.035, brassMat, 0.56, 0.39, -0.05, stoveGroup, 12);
+  cyl(0.125, 0.125, 0.26, gasMat, -0.56, 0.14, -0.05, stoveGroup, 20);
+  addMesh(new THREE.SphereGeometry(0.125, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), gasMat, -0.56, 0.26, -0.05, stoveGroup);
+  cyl(0.075, 0.075, 0.05, gasMat, -0.56, 0.39, -0.05, stoveGroup, 16);
+  cyl(0.02, 0.02, 0.035, brassMat, -0.56, 0.39, -0.05, stoveGroup, 12);
 
   /* =========================================================
      2. MEJA KERJA (2.2M) DENGAN LUBANG & PENUTUP KAYU DI ATAS KOMPOR
-        SERTA MEJA DEPAN YANG BISA MELIPAT KE ATAS MENUTUP SETENGAH KANOPI
+        SERTA MEJA DEPAN (SISI PEMBELI z = -0.50) YANG MELIPAT KE ATAS
      ========================================================= */
-  /* Meja kerja utama (y = 1.055) dibuat mengelilingi bukaan atas kompor (x: -0.90 s/d -0.10, z: -0.22 s/d 0.26) */
-  /* Bagian kanan meja penuh (x: -0.10 s/d +1.12 -> lebar 1.22m, pusat x = 0.51) */
-  box(1.22, 0.04, 1.04, woodMat(1.2, 1, false), 0.51, 1.055, 0, cartRoot);
-  /* Bagian kiri ujung meja (x: -1.12 s/d -0.90 -> lebar 0.22m, pusat x = -1.01) */
-  box(0.22, 0.04, 1.04, woodMat(0.25, 1, false), -1.01, 1.055, 0, cartRoot);
-  /* Bagian depan & belakang lubang kompor (x: -0.90 s/d -0.10 -> lebar 0.80m, pusat x = -0.50) */
-  box(0.80, 0.04, 0.26, woodMat(0.8, 0.3, false), STOVE_X, 1.055, 0.39, cartRoot);  /* z: 0.26 s/d 0.52 */
-  box(0.80, 0.04, 0.30, woodMat(0.8, 0.3, false), STOVE_X, 1.055, -0.37, cartRoot); /* z: -0.52 s/d -0.22 */
+  /* Meja kerja utama (y = 1.055) mengelilingi bukaan atas kompor (x: 0.10 s/d 0.90, z: -0.26 s/d 0.22) */
+  box(1.22, 0.04, 1.04, woodMat(1.2, 1, false), -0.51, 1.055, 0, cartRoot);
+  box(0.22, 0.04, 1.04, woodMat(0.25, 1, false), 1.01, 1.055, 0, cartRoot);
+  box(0.80, 0.04, 0.26, woodMat(0.8, 0.3, false), STOVE_X, 1.055, -0.39, cartRoot);
+  box(0.80, 0.04, 0.30, woodMat(0.8, 0.3, false), STOVE_X, 1.055, 0.37, cartRoot);
 
   /* Lis bingkai bawah meja sekeliling (2.26m x 1.06m) */
   box(2.26, 0.025, 0.04, trimMat, 0, 1.035, 0.51, cartRoot);
@@ -628,51 +625,45 @@ button.ctrl-btn.on {
   box(0.04, 0.025, 1.06, trimMat, 1.11, 1.035, 0, cartRoot);
 
   /* Lis bingkai lubang meja tepat di atas kompor */
-  box(0.82, 0.044, 0.02, trimMat, STOVE_X, 1.055, 0.265, cartRoot);
-  box(0.82, 0.044, 0.02, trimMat, STOVE_X, 1.055, -0.225, cartRoot);
-  box(0.02, 0.044, 0.48, trimMat, -0.905, 1.055, 0.02, cartRoot);
-  box(0.02, 0.044, 0.48, trimMat, -0.095, 1.055, 0.02, cartRoot);
+  box(0.82, 0.044, 0.02, trimMat, STOVE_X, 1.055, -0.265, cartRoot);
+  box(0.82, 0.044, 0.02, trimMat, STOVE_X, 1.055, 0.225, cartRoot);
+  box(0.02, 0.044, 0.48, trimMat, 0.095, 1.055, -0.02, cartRoot);
+  box(0.02, 0.044, 0.48, trimMat, 0.905, 1.055, -0.02, cartRoot);
 
   /* PENUTUP KAYU MEJA DI ATAS KOMPOR (Bisa dihilangkan / dipasang kembali) */
   var stoveCoverGroup = new THREE.Group();
-  stoveCoverGroup.position.set(STOVE_X, 1.06, 0.02);
+  stoveCoverGroup.position.set(STOVE_X, 1.06, -0.02);
   cartRoot.add(stoveCoverGroup);
 
-  /* Papan penutup kayu rata dengan permukaan meja */
   box(0.79, 0.036, 0.47, woodMat(0.8, 0.5, false), 0, 0, 0, stoveCoverGroup);
-  /* Pegangan coakan / handle kecil dari kayu tua untuk mengangkat penutup */
   box(0.14, 0.018, 0.026, trimMat, 0, 0.024, 0, stoveCoverGroup);
 
-  /* MEJA DEPAN YANG BISA MELIPAT KE ATAS UNTUK MENUTUP SETENGAH BUKAAN KANOPI */
-  /* Tinggi bukaan depan gerobak: dari meja (y = 1.075) hingga engsel kanopi atas (y = 1.935) -> tinggi bukaan = 0.86m.
-     Setengah bagian atas = 0.43m (ditutup oleh kanopi atas saat turun).
-     Setengah bagian bawah = 0.43m (ditutup oleh meja depan saat dilipat naik ke atas). */
+  /* MEJA DEPAN (SISI PEMBELI z = -0.50) YANG MELIPAT KE ATAS MENUTUP SETENGAH BUKAAN DEPAN */
   var FRONT_FLAP_LEN = 0.43;
   var frontTablePivot = new THREE.Group();
-  frontTablePivot.position.set(0, 1.065, 0.50);
+  frontTablePivot.position.set(0, 1.065, -0.50);
   cartRoot.add(frontTablePivot);
 
-  /* Papan meja depan (lebar 2.12m, panjang 0.43m) */
-  box(2.12, 0.028, FRONT_FLAP_LEN, woodMat(2.1, 0.45, false), 0, 0, FRONT_FLAP_LEN / 2, frontTablePivot);
-  box(2.14, 0.036, 0.03, trimMat, 0, 0, FRONT_FLAP_LEN, frontTablePivot);
-  /* Lis penguat samping papan meja depan */
-  box(0.03, 0.034, FRONT_FLAP_LEN, trimMat, -1.05, 0, FRONT_FLAP_LEN / 2, frontTablePivot);
-  box(0.03, 0.034, FRONT_FLAP_LEN, trimMat, 1.05, 0, FRONT_FLAP_LEN / 2, frontTablePivot);
+  /* Papan meja depan mengarah ke -Z (sisi pembeli) */
+  box(2.12, 0.028, FRONT_FLAP_LEN, woodMat(2.1, 0.45, false), 0, 0, -FRONT_FLAP_LEN / 2, frontTablePivot);
+  box(2.14, 0.036, 0.03, trimMat, 0, 0, -FRONT_FLAP_LEN, frontTablePivot);
+  box(0.03, 0.034, FRONT_FLAP_LEN, trimMat, -1.05, 0, -FRONT_FLAP_LEN / 2, frontTablePivot);
+  box(0.03, 0.034, FRONT_FLAP_LEN, trimMat, 1.05, 0, -FRONT_FLAP_LEN / 2, frontTablePivot);
 
-  /* Penyangga lipat bawah meja depan (otomatis tersembunyi saat meja dilipat ke atas) */
+  /* Penyangga lipat bawah meja depan */
   var tableEndPts = [];
   var tableProps = [];
   [-0.85, 0, 0.85].forEach(function(tx) {
     var ep = new THREE.Object3D();
-    ep.position.set(tx, -0.015, FRONT_FLAP_LEN - 0.05);
+    ep.position.set(tx, -0.015, -(FRONT_FLAP_LEN - 0.05));
     frontTablePivot.add(ep);
     tableEndPts.push(ep);
-    tableProps.push(stick([tx, 0.84, 0.48], [tx, 1.05, 0.88], 0.014, ironMat, cartRoot));
+    tableProps.push(stick([tx, 0.84, -0.48], [tx, 1.05, -0.88], 0.014, ironMat, cartRoot));
   });
 
   /* =========================================================
-     3. VARIASI KONSTRUKSI ATAS & ATAP GEROBAK (2.2 METER)
-        DENGAN KANOPI ATAS YANG MENUTUP SETENGAH BAGIAN ATAS
+     3. VARIASI KONSTRUKSI ATAS & ATAP KAYU MIRING KE DEPAN
+        (TANPA ATAP LIMAS / ABU-ABU, DENGAN KANOPI DEPAN BUKA-TUTUP)
      ========================================================= */
   var variantGroup = new THREE.Group();
   cartRoot.add(variantGroup);
@@ -688,6 +679,33 @@ button.ctrl-btn.on {
     }
   }
 
+  /* Fungsi Atap Kayu Miring ke Depan (air hujan jatuh ke arah depan / sisi pembeli -Z) */
+  function buildSlopedForwardRoof(frontH, backH) {
+    /* Hitung sudut kemiringan & pusat papan atap kayu */
+    var spanZ = 1.28; /* lebar atap dari belakang ke depan */
+    var dz = 0.92;    /* jarak antar tiang belakang (+0.46) ke depan (-0.46) */
+    var dy = backH - frontH;
+    var slopeAngle = Math.atan2(dy, dz); /* sudut miring turun ke -Z */
+    var midY = (frontH + backH) / 2 + 0.035;
+
+    /* Rangka kaso / balok penyangga atap miring kiri, tengah, kanan */
+    [-1.05, 0, 1.05].forEach(function(rx) {
+      stick([rx, backH, 0.46], [rx, frontH, -0.46], 0.024, trimMat, variantGroup);
+    });
+
+    /* Papan atap kayu utama miring ke depan */
+    var roofBoard = box(2.38, 0.04, spanZ, woodMat(2.4, 1.3, false), 0, midY, -0.04, variantGroup);
+    roofBoard.rotation.x = -slopeAngle;
+
+    /* Lis papan atap sekeliling agar rapi dan menahan tampias hujan */
+    var roofTrim = box(2.42, 0.055, spanZ + 0.04, trimMat, 0, midY - 0.01, -0.04, variantGroup);
+    roofTrim.rotation.x = -slopeAngle;
+
+    /* Talang / lis penahan tetesan air di tepi depan atap */
+    var frontEdgeY = frontH - Math.sin(slopeAngle) * 0.22 + 0.01;
+    box(2.42, 0.045, 0.03, trimMat, 0, frontEdgeY, -0.68, variantGroup);
+  }
+
   function buildTopStructure(modelId) {
     clearGroup(variantGroup);
     glassPivot = null;
@@ -695,144 +713,120 @@ button.ctrl-btn.on {
     awningEndPts = [];
     awningProps = [];
 
-    /* 4 Tiang Utama Kayu pada sudut ±1.05m (jarak antar tiang 2.10m) */
-    var postH = modelId === 'gorengan' ? 1.05 : 1.12;
-    [[1.05, 0.46], [-1.05, 0.46], [1.05, -0.46], [-1.05, -0.46]].forEach(function(p) {
-      var h = (modelId === 'gorengan' && p[1] < 0) ? 0.94 : postH;
-      box(0.055, h, 0.055, trimMat, p[0], 1.07 + h / 2, p[1], variantGroup);
-    });
+    /* Tinggi tiang belakang (+0.46) lebih tinggi daripada tiang depan (-0.46) agar atap miring ke depan */
+    var backPostH = 1.15;  /* puncak tiang belakang y = 1.07 + 1.15 = 2.22 */
+    var frontPostH = 0.96; /* puncak tiang depan y = 1.07 + 0.96 = 2.03 */
+
+    /* 4 Tiang Utama Kayu */
+    box(0.055, frontPostH, 0.055, trimMat, -1.05, 1.07 + frontPostH / 2, -0.46, variantGroup);
+    box(0.055, frontPostH, 0.055, trimMat, 1.05, 1.07 + frontPostH / 2, -0.46, variantGroup);
+    box(0.055, backPostH, 0.055, trimMat, -1.05, 1.07 + backPostH / 2, 0.46, variantGroup);
+    box(0.055, backPostH, 0.055, trimMat, 1.05, 1.07 + backPostH / 2, 0.46, variantGroup);
+
+    /* Palang atas depan & belakang */
+    box(2.14, 0.05, 0.045, trimMat, 0, 1.07 + frontPostH - 0.025, -0.46, variantGroup);
+    box(2.14, 0.05, 0.045, trimMat, 0, 1.07 + backPostH - 0.025, 0.46, variantGroup);
 
     if (modelId === 'bakso') {
-      /* --- MODEL 1: GEROBAK BAKSO / MIE AYAM (PANJANG 2.2M) --- */
-      /* Dinding kayu samping kiri & belakang atas */
-      box(0.03, 1.08, 0.92, woodMat(1, 1, true), -1.06, 1.61, 0, variantGroup);
-      box(2.12, 0.24, 0.03, woodMat(2.2, 0.3, false), 0, 2.04, -0.46, variantGroup);
-      /* Sisi belakang terbuka luas agar sirkulasi & interaksi mudah, dengan tiang penguat */
-      box(2.14, 0.05, 0.045, trimMat, 0, 2.16, -0.46, variantGroup);
+      /* --- MODEL 1: GEROBAK BAKSO / MIE AYAM (ATAP KAYU MIRING KE DEPAN) --- */
+      /* Dinding kayu sisi belakang pengemudi (x = +1.06) & dinding belakang penjual sebagian (z = +0.46) */
+      box(0.03, 1.12, 0.92, woodMat(1, 1, true), 1.06, 1.63, 0, variantGroup);
+      box(2.12, 0.24, 0.03, woodMat(2.2, 0.3, false), 0, 2.08, 0.46, variantGroup);
 
-      /* Etalase Kaca Kayu di sisi kanan meja */
+      /* Etalase Kaca Kayu di ujung depan gerobak (x = -1.05, sesuai gambar referensi) */
       glassPivot = new THREE.Group();
-      glassPivot.position.set(1.05, 1.95, 0);
+      glassPivot.position.set(-1.05, 1.98, 0);
       variantGroup.add(glassPivot);
-      box(0.02, 0.86, 0.86, glassMat, 0, -0.44, 0, glassPivot);
-      box(0.035, 0.035, 0.88, trimMat, 0, -0.87, 0, glassPivot);
-      box(0.035, 0.88, 0.035, trimMat, 0, -0.44, 0.43, glassPivot);
-      box(0.035, 0.88, 0.035, trimMat, 0, -0.44, -0.43, glassPivot);
+      box(0.02, 0.88, 0.86, glassMat, 0, -0.45, 0, glassPivot);
+      box(0.035, 0.035, 0.88, trimMat, 0, -0.89, 0, glassPivot);
+      box(0.035, 0.88, 0.035, trimMat, 0, -0.45, 0.43, glassPivot);
+      box(0.035, 0.88, 0.035, trimMat, 0, -0.45, -0.43, glassPivot);
 
-      /* Rak kayu dalam di sisi kanan untuk mangkuk & bumbu (tidak menghalangi lubang kompor di kiri) */
-      box(1.15, 0.025, 0.24, woodMat(1.2, 0.3, false), 0.42, 1.64, -0.30, variantGroup);
-      [-0.12, 0.96].forEach(function(rx) {
-        box(0.025, 0.50, 0.025, trimMat, rx, 1.90, -0.38, variantGroup);
+      /* Rak kayu dalam untuk mangkuk & bumbu (di sisi kiri agar lubang kompor di kanan tetap bebas) */
+      box(1.15, 0.025, 0.24, woodMat(1.2, 0.3, false), -0.42, 1.64, 0.30, variantGroup);
+      [-0.96, 0.12].forEach(function(rx) {
+        box(0.025, 0.54, 0.025, trimMat, rx, 1.92, 0.38, variantGroup);
       });
 
-      /* Atap Limas Tradisional Indonesia (2.36m x 1.16m) */
-      box(2.36, 0.05, 1.16, trimMat, 0, 2.20, 0, variantGroup);
-      var roofGeo = new THREE.ConeGeometry(1.62, 0.38, 4);
-      var roofMesh = addMesh(roofGeo, zincRoofMat, 0, 2.41, 0, variantGroup);
-      roofMesh.rotation.y = Math.PI / 4;
-      roofMesh.scale.set(1.05, 1, 0.53);
-      box(1.10, 0.04, 0.05, trimMat, 0, 2.60, 0, variantGroup);
-
-      /* Kanopi Depan Atas (panjang daun 0.43m -> menutup setengah atas bukaan depan saat ditutup) */
-      buildFrontAwning(2.12, 1.935, 0.485);
+      buildSlopedForwardRoof(2.03, 2.22);
+      /* Kanopi Depan Atas pada sisi pembeli (z = -0.485), menutup setengah atas saat ditutup */
+      buildFrontAwning(2.12, 1.935, -0.485);
 
     } else if (modelId === 'angkringan') {
-      /* --- MODEL 2: GEROBAK ANGKRINGAN KLASIK (PANJANG 2.2M) --- */
-      box(0.03, 0.96, 0.92, woodMat(1, 1, true), -1.06, 1.56, 0, variantGroup);
-      box(2.14, 0.05, 0.045, trimMat, 0, 2.15, -0.46, variantGroup);
-
+      /* --- MODEL 2: GEROBAK ANGKRINGAN KLASIK (ATAP KAYU MIRING KE DEPAN) --- */
+      box(0.03, 1.08, 0.92, woodMat(1, 1, true), 1.06, 1.61, 0, variantGroup);
       /* Sikuan kayu di sudut atas */
-      stick([-1.05, 1.85, -0.45], [-0.72, 2.14, -0.45], 0.018, trimMat, variantGroup);
-      stick([1.05, 1.85, -0.45], [0.72, 2.14, -0.45], 0.018, trimMat, variantGroup);
+      stick([-1.05, 1.76, -0.45], [-0.72, 2.01, -0.45], 0.018, trimMat, variantGroup);
+      stick([1.05, 1.76, -0.45], [0.72, 2.01, -0.45], 0.018, trimMat, variantGroup);
 
-      /* Rak gantung atas sisi kanan */
-      box(1.18, 0.025, 0.26, woodMat(1.2, 0.3, false), 0.40, 1.66, -0.28, variantGroup);
+      /* Rak gantung atas sisi kiri */
+      box(1.18, 0.025, 0.26, woodMat(1.2, 0.3, false), -0.40, 1.66, 0.28, variantGroup);
 
-      /* Atap Pelana (Segitiga Tradisional Jawa, 2.38m) */
-      box(2.38, 0.045, 1.18, trimMat, 0, 2.18, 0, variantGroup);
-      [-1.06, 1.06].forEach(function(gx) {
-        stick([gx, 2.20, -0.56], [gx, 2.56, 0], 0.025, trimMat, variantGroup);
-        stick([gx, 2.20, 0.56], [gx, 2.56, 0], 0.025, trimMat, variantGroup);
-      });
-      box(2.42, 0.045, 0.045, trimMat, 0, 2.56, 0, variantGroup);
-      var slopeF = box(2.40, 0.025, 0.70, zincRoofMat, 0, 2.38, 0.29, variantGroup);
-      slopeF.rotation.x = 0.56;
-      var slopeB = box(2.40, 0.025, 0.70, zincRoofMat, 0, 2.38, -0.29, variantGroup);
-      slopeB.rotation.x = -0.56;
-
-      buildFrontAwning(2.12, 1.935, 0.485);
+      buildSlopedForwardRoof(2.03, 2.22);
+      buildFrontAwning(2.12, 1.935, -0.485);
 
     } else if (modelId === 'gorengan') {
-      /* --- MODEL 3: GEROBAK SATE & GORENGAN (PANJANG 2.2M) --- */
+      /* --- MODEL 3: GEROBAK SATE & GORENGAN (ATAP KAYU MIRING KE DEPAN) --- */
       box(0.03, 1.04, 0.92, woodMat(1, 1, false), -1.06, 1.59, 0, variantGroup);
-      box(0.03, 0.98, 0.92, woodMat(1, 1, false), 1.06, 1.56, 0, variantGroup);
-      box(2.14, 0.05, 0.045, trimMat, 0, 2.00, -0.46, variantGroup);
+      box(0.03, 1.12, 0.92, woodMat(1, 1, false), 1.06, 1.63, 0, variantGroup);
 
-      /* Rak display bertingkat di sisi kanan meja (agar area kompor kiri tetap lega) */
-      box(1.05, 0.025, 0.32, woodMat(1.1, 0.4, false), 0.46, 1.32, -0.14, variantGroup);
-      [-0.02, 0.94].forEach(function(rx) {
-        box(0.025, 0.25, 0.025, trimMat, rx, 1.19, -0.26, variantGroup);
-        box(0.025, 0.25, 0.025, trimMat, rx, 1.19, -0.02, variantGroup);
+      /* Rak display bertingkat di sisi kiri meja */
+      box(1.05, 0.025, 0.32, woodMat(1.1, 0.4, false), -0.46, 1.32, 0.14, variantGroup);
+      [-0.94, 0.02].forEach(function(rx) {
+        box(0.025, 0.25, 0.025, trimMat, rx, 1.19, 0.02, variantGroup);
+        box(0.025, 0.25, 0.025, trimMat, rx, 1.19, 0.26, variantGroup);
       });
 
-      /* Atap Miring Satu Sisi (Mono-pitch 2.42m) */
-      var slantRoof = box(2.42, 0.04, 1.24, zincRoofMat, 0, 2.09, 0, variantGroup);
-      slantRoof.rotation.x = 0.13;
-      var slantTrim = box(2.44, 0.05, 1.26, trimMat, 0, 2.07, 0, variantGroup);
-      slantTrim.rotation.x = 0.13;
-
-      /* Cerobong ventilasi asap kecil di atas area kompor */
-      cyl(0.06, 0.07, 0.34, ironMat, STOVE_X, 2.18, -0.24, variantGroup, 14);
-      addMesh(new THREE.ConeGeometry(0.11, 0.08, 14), ironMat, STOVE_X, 2.38, -0.24, variantGroup);
-
-      buildFrontAwning(2.12, 1.935, 0.485);
+      buildSlopedForwardRoof(2.03, 2.22);
+      buildFrontAwning(2.12, 1.935, -0.485);
     }
 
     addPropsOnTable(modelId);
   }
 
-  /* Kanopi Depan Atas: panjang daun 0.43m (menutup setengah atas bukaan depan saat ditutup) */
+  /* Kanopi Depan Atas di Sisi Pembeli (z = -0.485):
+     Panjang daun 0.435m -> saat dibuka memanjang ke depan (-Z), saat ditutup turun vertikal menutup setengah atas bukaan depan */
   function buildFrontAwning(width, heightY, posZ) {
     var L = 0.435;
     awningPivot = new THREE.Group();
     awningPivot.position.set(0, heightY, posZ);
     variantGroup.add(awningPivot);
 
-    box(width, 0.024, L, woodMat(2.1, 0.5, false), 0, 0, L / 2, awningPivot);
-    box(width + 0.02, 0.04, 0.03, trimMat, 0, 0, L, awningPivot);
+    box(width, 0.024, L, woodMat(2.1, 0.5, false), 0, 0, -L / 2, awningPivot);
+    box(width + 0.02, 0.04, 0.03, trimMat, 0, 0, -L, awningPivot);
 
     [0.98, -0.98].forEach(function(px) {
       var ep = new THREE.Object3D();
-      ep.position.set(px, 0, L);
+      ep.position.set(px, 0, -L);
       awningPivot.add(ep);
       awningEndPts.push(ep);
-      awningProps.push(stick([px, heightY - 0.16, posZ], [px, heightY, posZ + L], 0.012, ironMat, variantGroup));
+      awningProps.push(stick([px, heightY - 0.16, posZ], [px, heightY, posZ - L], 0.012, ironMat, variantGroup));
     });
   }
 
   function addPropsOnTable(modelId) {
-    /* Tumpukan mangkuk / piring keramik polos & toples kaca di sisi kanan meja (menjauhi lubang kompor) */
+    /* Tumpukan mangkuk & toples di sisi kiri meja (menjauhi lubang kompor di kanan) */
     var ceramicMat = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.35 });
     for (var i = 0; i < 4; i++) {
-      cyl(0.085, 0.055, 0.045, ceramicMat, 0.82, 1.095 + i * 0.042, 0.15, variantGroup, 16);
+      cyl(0.085, 0.055, 0.045, ceramicMat, -0.82, 1.095 + i * 0.042, -0.15, variantGroup, 16);
     }
-    /* Toples kaca bening */
-    cyl(0.075, 0.075, 0.18, glassMat, 0.48, 1.16, -0.20, variantGroup, 16);
-    cyl(0.078, 0.078, 0.02, trimMat, 0.48, 1.255, -0.20, variantGroup, 16);
+    cyl(0.075, 0.075, 0.18, glassMat, -0.48, 1.16, 0.20, variantGroup, 16);
+    cyl(0.078, 0.078, 0.02, trimMat, -0.48, 1.255, 0.20, variantGroup, 16);
 
     if (modelId === 'angkringan') {
-      /* Ceret / teko air panas tradisional di atas meja sisi tengah */
-      cyl(0.08, 0.10, 0.19, steelMat, 0.12, 1.17, 0.05, variantGroup, 18);
-      cyl(0.04, 0.04, 0.02, ironMat, 0.12, 1.27, 0.05, variantGroup, 12);
+      cyl(0.08, 0.10, 0.19, steelMat, -0.12, 1.17, -0.05, variantGroup, 18);
+      cyl(0.04, 0.04, 0.02, ironMat, -0.12, 1.27, -0.05, variantGroup, 12);
     }
   }
 
   /* =========================================================
-     4. RODA KAYU/BESI TRADISIONAL & PEGANGAN DORONG
+     4. RODA BESAR DI DEPAN, KAKI PENYANGGA KAYU DI BELAKANG,
+        DAN PEGANGAN PENGEMUDI DI SISI BELAKANG
      ========================================================= */
+  /* Sepasang Roda Besar berada di bagian DEPAN gerobak (x = -0.58) */
   function buildBigWheel(z) {
     var wg = new THREE.Group();
-    wg.position.set(-0.46, 0.34, z);
+    wg.position.set(-0.58, 0.34, z);
     cartRoot.add(wg);
 
     addMesh(new THREE.TorusGeometry(0.295, 0.042, 10, 36), ironMat, 0, 0, 0, wg);
@@ -845,20 +839,29 @@ button.ctrl-btn.on {
   }
   buildBigWheel(0.55);
   buildBigWheel(-0.55);
-  cyl(0.022, 0.022, 1.16, ironMat, -0.46, 0.34, 0, cartRoot, 12).rotation.x = Math.PI / 2;
+  cyl(0.022, 0.022, 1.16, ironMat, -0.58, 0.34, 0, cartRoot, 12).rotation.x = Math.PI / 2;
 
-  /* Roda kecil penyangga kanan (menyesuaikan panjang 2.2m -> x = 0.90) */
-  [0.38, -0.38].forEach(function(z) {
-    cyl(0.02, 0.02, 0.26, ironMat, 0.90, 0.29, z, cartRoot, 12);
-    box(0.06, 0.13, 0.065, ironMat, 0.90, 0.19, z, cartRoot);
-    cyl(0.085, 0.085, 0.045, ironMat, 0.90, 0.085, z, cartRoot, 16).rotation.x = Math.PI / 2;
-  });
-
-  /* Pegangan dorong kayu di sisi kiri (menyesuaikan panjang 2.2m -> mulai dari x = -1.08) */
+  /* Roda kecil dihilangkan; diganti dengan KAKI PENYANGGA KAYU di sisi pengemudi (bagian belakang x = +0.94) */
   [0.36, -0.36].forEach(function(z) {
-    stick([-1.08, 0.52, z], [-1.56, 0.86, z], 0.022, trimMat, cartRoot);
+    /* Tiang kaki penyangga kayu vertikal menjejak tanah (y = 0 s/d 0.44) */
+    box(0.065, 0.44, 0.065, trimMat, 0.94, 0.22, z, cartRoot);
+    /* Sepatu / alas kaki penyangga di bagian bawah */
+    box(0.11, 0.03, 0.11, ironMat, 0.94, 0.015, z, cartRoot);
+    /* Sikuan penguat kayu ke rangka bawah */
+    stick([0.74, 0.42, z], [0.94, 0.24, z], 0.018, trimMat, cartRoot);
   });
-  cyl(0.026, 0.026, 0.82, trimMat, -1.56, 0.86, 0, cartRoot, 14).rotation.x = Math.PI / 2;
+  /* Palang penghubung melintang antar kedua kaki penyangga kayu */
+  box(0.045, 0.045, 0.72, trimMat, 0.94, 0.18, 0, cartRoot);
+
+  /* Pegangan pengemudi cukup di sisi belakang pengemudi (x = +1.08 memanjang ke +1.58) */
+  [0.36, -0.36].forEach(function(z) {
+    /* Batang pegangan dorong memanjang horizontal di sisi pengemudi (sesuai referensi gambar 2) */
+    box(0.52, 0.045, 0.045, trimMat, 1.32, 0.88, z, cartRoot);
+    /* Penopang bawah pegangan ke badan gerobak */
+    stick([1.06, 0.56, z], [1.46, 0.88, z], 0.02, trimMat, cartRoot);
+  });
+  /* Palang pegangan tangan melintang di ujung belakang */
+  cyl(0.026, 0.026, 0.82, trimMat, 1.56, 0.88, 0, cartRoot, 14).rotation.x = Math.PI / 2;
 
   /* Inisialisasi tekstur & model awal */
   updateAllWoodTextures();
@@ -914,7 +917,8 @@ button.ctrl-btn.on {
     controls.target.set(0, 1.05, 0);
     controls.update();
   }
-  setView(3.2, 1.9, 3.8);
+  /* Sudut pandang awal menghadap sisi depan pembeli (-Z) dan ujung depan roda (-X) */
+  setView(-3.1, 1.85, -3.7);
 
   var autoBtn = document.getElementById('autoBtn');
   var awnBtn = document.getElementById('awnBtn');
@@ -931,15 +935,15 @@ button.ctrl-btn.on {
   autoBtn.onclick = function() { setAuto(!controls.autoRotate); };
 
   /* Status animasi & visibilitas bukaan */
-  var aw = 1, awT = 1;               /* 1 = kanopi atas terbuka, 0 = menutup setengah atas */
+  var aw = 1, awT = 1;               /* 1 = kanopi depan terbuka, 0 = menutup setengah atas */
   var flap = 1, flapT = 1;         /* 1 = meja depan terbuka datar, 0 = melipat ke atas menutup setengah bawah */
   var stoveCoverOpen = false;      /* false = penutup kayu atas kompor terpasang, true = dihilangkan */
   var doorP = 0, doorT = 0;        /* 0 = pintu tungku bawah tertutup, 1 = terbuka */
-  var extraP = 0, extraT = 0;      /* etalase kaca samping */
+  var extraP = 0, extraT = 0;      /* etalase kaca ujung depan */
 
   function syncButtons() {
     awnBtn.classList.toggle('on', !!awT);
-    awnBtn.textContent = awT ? 'Kanopi Atas: Terbuka' : 'Kanopi Atas: Tertutup (½ Atas)';
+    awnBtn.textContent = awT ? 'Kanopi Depan: Terbuka' : 'Kanopi Depan: Tertutup (½ Atas)';
 
     flapBtn.classList.toggle('on', !!flapT);
     flapBtn.textContent = flapT ? 'Meja Depan: Terbuka' : 'Meja Depan: Tertutup (½ Bawah)';
@@ -983,10 +987,10 @@ button.ctrl-btn.on {
   };
   syncButtons();
 
-  document.getElementById('vf').onclick = function() { setAuto(false); setView(0, 1.3, 4.8); };
-  document.getElementById('vs').onclick = function() { setAuto(false); setView(4.8, 1.3, 0); };
-  document.getElementById('vt').onclick = function() { setAuto(false); setView(0, 6.8, 0.01); };
-  document.getElementById('vr').onclick = function() { setAuto(true); setView(3.2, 1.9, 3.8); };
+  document.getElementById('vf').onclick = function() { setAuto(false); setView(0, 1.3, -4.8); };
+  document.getElementById('vs').onclick = function() { setAuto(false); setView(-4.8, 1.3, 0); };
+  document.getElementById('vt').onclick = function() { setAuto(false); setView(0, 6.8, -0.01); };
+  document.getElementById('vr').onclick = function() { setAuto(true); setView(-3.1, 1.85, -3.7); };
 
   function resize() {
     var w = wrap.clientWidth;
@@ -1001,10 +1005,10 @@ button.ctrl-btn.on {
   resize();
 
   /* Loop Animasi */
-  var awnOpenAng = -Math.PI * 22 / 180;
-  var awnShutAng = Math.PI / 2;        /* Turun vertikal 90° menutup setengah bagian atas */
-  var flapOpenAng = 0;                 /* Mendatar 0° sebagai meja saji depan */
-  var flapShutAng = -Math.PI / 2;      /* Naik vertikal -90° menutup setengah bagian bawah */
+  var awnOpenAng = Math.PI * 22 / 180;   /* Membuka ke atas/depan (-Z) */
+  var awnShutAng = -Math.PI / 2;         /* Turun vertikal -90° menutup setengah bagian atas */
+  var flapOpenAng = 0;                   /* Mendatar 0° sebagai meja saji depan */
+  var flapShutAng = Math.PI / 2;         /* Naik vertikal +90° menutup setengah bagian bawah */
   var tmpVec = new THREE.Vector3();
 
   (function loop() {
@@ -1020,12 +1024,12 @@ button.ctrl-btn.on {
       d.rotation.y = -d.userData.dir * (Math.PI * 110 / 180) * doorP;
     });
 
-    /* 2. Animasi Etalase Kaca Samping */
+    /* 2. Animasi Etalase Kaca Ujung Depan */
     if (glassPivot) {
-      glassPivot.rotation.z = (Math.PI * 75 / 180) * extraP;
+      glassPivot.rotation.z = -(Math.PI * 75 / 180) * extraP;
     }
 
-    /* 3. Animasi Kanopi Atas (Menutup Setengah Bagian Atas) */
+    /* 3. Animasi Kanopi Depan Atas (Menutup Setengah Bagian Atas Bukaan Pembeli) */
     if (awningPivot) {
       awningPivot.rotation.x = awnShutAng + (awnOpenAng - awnShutAng) * aw;
       awningPivot.updateMatrixWorld(true);
@@ -1033,20 +1037,20 @@ button.ctrl-btn.on {
         if (awningEndPts[idx]) {
           awningEndPts[idx].getWorldPosition(tmpVec);
           var px = idx ? -0.98 : 0.98;
-          updStick(p, new THREE.Vector3(px, 1.77, 0.485), tmpVec.clone());
+          updStick(p, new THREE.Vector3(px, 1.77, -0.485), tmpVec.clone());
           p.visible = aw > 0.08;
         }
       });
     }
 
-    /* 4. Animasi Meja Depan (Melipat ke Atas Menutup Setengah Bagian Bawah) */
+    /* 4. Animasi Meja Depan (Melipat ke Atas Menutup Setengah Bagian Bawah Bukaan Pembeli) */
     frontTablePivot.rotation.x = flapShutAng + (flapOpenAng - flapShutAng) * flap;
     frontTablePivot.updateMatrixWorld(true);
     tableProps.forEach(function(p, idx) {
       if (tableEndPts[idx]) {
         tableEndPts[idx].getWorldPosition(tmpVec);
         var tx = [-0.85, 0, 0.85][idx];
-        updStick(p, new THREE.Vector3(tx, 0.84, 0.48), tmpVec.clone());
+        updStick(p, new THREE.Vector3(tx, 0.84, -0.48), tmpVec.clone());
         p.visible = flap > 0.12;
       }
     });
