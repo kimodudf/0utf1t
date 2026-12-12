@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Overlay Live TikTok</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-:root{--ink:#16112a;--panel:#211a3d;--line:#3a2f66;--text:#f4f1ff;--mute:#a79fd0;--acc:#ffb020;--acc2:#ff4f7b}
+:root{--line:#3a2f66;--text:#f4f1ff;--mute:#a79fd0;--acc:#ffb020}
 *{box-sizing:border-box;margin:0}
 body{font-family:'Barlow Condensed',sans-serif;background:#0e0a1c;color:var(--text);display:flex;min-height:100vh}
 .side{width:340px;padding:18px;background:#120d24;border-right:1px solid var(--line);overflow:auto;height:100vh;position:sticky;top:0;flex-shrink:0}
@@ -17,50 +16,14 @@ body{font-family:'Barlow Condensed',sans-serif;background:#0e0a1c;color:var(--te
 .side input[type=color]{width:100%;height:34px;border:0;background:none}
 .grp{border:1px solid var(--line);border-radius:8px;padding:4px 10px 10px;margin-top:12px}
 .grp b{font-size:15px;color:var(--acc)}
-.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:16px}
+.chk{display:flex!important;gap:8px;align-items:center;margin-top:12px;font-size:16px!important;color:var(--text)!important}
 .btn{width:100%;margin-top:16px;padding:12px;border:0;border-radius:8px;background:var(--acc);color:#1b1230;font:800 20px 'Barlow Condensed';cursor:pointer}
 .btn:hover{filter:brightness(1.08)}
 .btn:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .hint{font-size:13px;color:var(--mute);margin-top:8px;line-height:1.3}
 .view{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:20px;
  background:repeating-conic-gradient(#1a1430 0 25%,#140f26 0 50%) 0 0/24px 24px}
-.holder{width:calc(1080px*var(--s,.4));height:calc(1920px*var(--s,.4))}
-#stage{width:1080px;height:1920px;position:relative;overflow:hidden;transform:scale(var(--s,.4));transform-origin:0 0;
- background:linear-gradient(170deg,#241a4a 0%,#16112a 55%,#2a1030 100%);font-family:'Barlow Condensed',sans-serif}
-#stage.clear{background:transparent}
-/* top */
-.top{position:absolute;left:48px;right:48px;top:56px;display:flex;justify-content:space-between;align-items:center}
-.live{display:flex;align-items:center;gap:12px;background:var(--acc2);padding:8px 22px;border-radius:8px;font-weight:800;font-size:40px;letter-spacing:2px}
-.live i{width:16px;height:16px;border-radius:50%;background:#fff}
-.sched{font-weight:700;font-size:34px;color:var(--mute)}
-.title{position:absolute;left:48px;width:560px;top:590px}
-.title .g{font-size:26px;font-weight:700;color:var(--acc);letter-spacing:3px}
-.title .n{font-size:76px;font-weight:800;line-height:1;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* game window */
-.game{position:absolute;left:48px;right:48px;top:730px;height:553px;border:4px solid var(--acc);border-radius:6px}
-#stage:not(.clear) .game{background:#0d0a1a}
-.game::before,.game::after{content:"";position:absolute;width:70px;height:70px;border:12px solid var(--acc2)}
-.game::before{left:-16px;top:-16px;border-right:0;border-bottom:0}
-.game::after{right:-16px;bottom:-16px;border-left:0;border-top:0}
-.game span{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:36px;color:var(--mute);transform:translateY(-50%)}
-#stage.clear .game span{display:none}
-/* facecam */
-.cam{position:absolute;left:48px;right:48px;top:130px;height:440px;border-radius:14px;border:6px solid var(--acc2);background:#0d0a1a;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:40px;font-weight:700}
-#stage.clear .cam{background:transparent}
-.who{position:absolute;right:48px;width:400px;top:590px;text-align:right}
-.who .h{font-size:60px;font-weight:800;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.who .t{font-size:30px;color:var(--mute);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.who .t b{color:var(--acc)}
-/* dekorasi */
-#deco{position:absolute;inset:0;pointer-events:none}
-#deco.off{display:none}
-.glow{position:absolute;border-radius:50%}
-.ban{position:absolute;left:-30px;right:-30px;top:1325px;height:96px;transform:rotate(-2.5deg);background:var(--acc);color:#1b1230;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:56px;letter-spacing:2px;text-transform:uppercase;white-space:nowrap;box-shadow:0 8px 0 var(--acc2)}
-.stk{position:absolute;border-radius:50%;background:var(--panel);border:6px solid var(--acc);display:flex;align-items:center;justify-content:center;box-shadow:6px 8px 0 rgba(0,0,0,.35);font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;line-height:1}
-.stk.b{border-color:var(--acc2)}
-.sp{position:absolute;font-weight:800;line-height:1}
-/* bottom: zona aman komentar TikTok dibiarkan kosong */
-.foot{position:absolute;left:48px;right:48px;bottom:40px;display:flex;justify-content:space-between;font-size:34px;font-weight:700;color:var(--mute)}
+#cv{display:block;width:calc(1080px*var(--s,.4));height:calc(1920px*var(--s,.4))}
 </style>
 </head>
 <body>
@@ -74,68 +37,108 @@ body{font-family:'Barlow Condensed',sans-serif;background:#0e0a1c;color:var(--te
  <label>Warna utama</label><input type="color" id="c1" value="#ffb020">
  <label>Warna kedua</label><input type="color" id="c2" value="#ff4f7b">
  <div class="grp"><b>Dekorasi (area kosong)</b>
-<label class="chk"><input type="checkbox" id="decoOn" checked> Tampilkan dekorasi</label>
-<label>Teks banner</label><input type="text" id="ban" value="Jangan lupa follow &amp; like!">
-<label>Emoji stiker (pisah spasi)</label><input type="text" id="emo" value="🎮 🔥 💎 ⚡ 👑 🏆 🎯 💥">
-</div>
- <label class="chk"><input type="checkbox" id="clear"> Latar transparan (untuk overlay)</label>
+  <label class="chk"><input type="checkbox" id="decoOn" checked> Tampilkan dekorasi</label>
+  <label>Teks banner</label><input type="text" id="ban" value="Jangan lupa follow & like!">
+  <label>Emoji stiker (pisah spasi)</label><input type="text" id="emo" value="🎮 🔥 💎 ⚡ 👑 🏆 🎯 💥">
+ </div>
+ <label class="chk"><input type="checkbox" id="clear"> Area facecam &amp; gameplay transparan</label>
  <button class="btn" id="dl">Download PNG 1080×1920</button>
- <p class="hint">Ukuran 9:16 sesuai TikTok Live. Facecam di atas, gameplay di bawahnya. Dekorasi mengisi area bawah; matikan lewat panel kalau tidak perlu. Kalau mode transparan dipakai, PNG bisa ditumpuk di TikTok LIVE Studio.</p>
+ <p class="hint">Kalau area facecam &amp; gameplay dibuat transparan, hanya dua kotak itu yang bolong di PNG; latar, banner, dan stiker tetap ada. Pratinjau digambar langsung di kanvas 1080×1920, jadi PNG sama persis dengan tampilannya.</p>
 </aside>
-<main class="view"><div class="holder" id="holder">
-<div id="stage">
- <div id="deco"></div>
- <div class="top"><div class="live"><i></i>LIVE</div><div class="sched" id="oSched"></div></div>
- <div class="cam">AREA FACECAM</div>
- <div class="title"><div class="g">SEDANG MAIN</div><div class="n" id="oGame"></div></div>
- <div class="who"><div class="h" id="oName"></div><div class="t"><b id="oHandle"></b> &nbsp;•&nbsp; <span id="oTopic"></span></div></div>
- <div class="game"><span>AREA GAMEPLAY</span></div>
-</div></div></main>
+<main class="view"><canvas id="cv" width="1080" height="1920"></canvas></main>
 <script>
 const $=id=>document.getElementById(id);
-
+const cv=$('cv'),ctx=cv.getContext('2d');
+const F='"Barlow Condensed",sans-serif';
+const EF="'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif";
 const SK=[[50,1450,150,-12],[235,1500,112,9],[385,1440,132,-6],[560,1505,104,13],[690,1435,146,8],[880,1480,118,-11],[140,1625,96,7],[800,1625,100,-9]];
-const SP=[[40,1560,'✦',54,0],[1000,1400,'✦',44,1],[330,1625,'+',60,1],[560,1640,'✦',40,0],[960,1600,'+',56,0],[20,1700,'✦',44,1],[1010,1690,'✦',50,0],[470,1700,'+',48,1]];
-function decoHTML(){
- const em=($('emo').value.trim().split(/\s+/).filter(Boolean));
- const e=em.length?em:['🎮'];
- let h='<div class="glow" style="left:-200px;top:1380px;width:700px;height:700px;background:radial-gradient(circle,var(--acc2) 0%,transparent 62%);opacity:.28"></div>'
-  +'<div class="glow" style="right:-220px;top:1450px;width:760px;height:760px;background:radial-gradient(circle,var(--acc) 0%,transparent 62%);opacity:.22"></div>';
- h+=SP.map(([x,y,c,z,k])=>`<div class="sp" style="left:${x}px;top:${y}px;font-size:${z}px;color:var(${k?'--acc2':'--acc'})">${c}</div>`).join('');
- h+=SK.map(([x,y,z,r],i)=>`<div class="stk${i%2?' b':''}" style="left:${x}px;top:${y}px;width:${z}px;height:${z}px;font-size:${Math.round(z*.55)}px;transform:rotate(${r}deg)">${e[i%e.length]}</div>`).join('');
- h+=`<div class="ban"></div>`;
- return h;
+const SP=[[40,1560,'s',54,0],[1000,1400,'s',44,1],[330,1625,'p',60,1],[560,1640,'s',40,0],[960,1600,'p',56,0],[20,1700,'s',44,1],[1010,1690,'s',50,0],[470,1700,'p',48,1]];
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function rgba(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
+function T(t,x,y,font,col,al='left',ls='0px'){ctx.font=font;ctx.fillStyle=col;ctx.textAlign=al;ctx.letterSpacing=ls;ctx.fillText(t,x,y);ctx.letterSpacing='0px'}
+function fit(t,w,wt,size,min=24){ctx.letterSpacing='0px';do{ctx.font=`${wt} ${size}px ${F}`;if(ctx.measureText(t).width<=w)break;size-=2}while(size>min);return size}
+function glow(x,y,r,c,a){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(c,a));g.addColorStop(.62,rgba(c,0));ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}
+function star(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y-r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.quadraticCurveTo(x,y,x,y+r);ctx.quadraticCurveTo(x,y,x-r,y);ctx.quadraticCurveTo(x,y,x,y-r);ctx.fill()}
+function plus(x,y,r,c){const t=r*.4;ctx.fillStyle=c;rr(x-r,y-t/2,2*r,t,t/2);ctx.fill();rr(x-t/2,y-r,t,2*r,t/2);ctx.fill()}
+
+function draw(){
+ const c1=$('c1').value,c2=$('c2').value,clr=$('clear').checked;
+ const MUTE='#a79fd0',PANEL='#211a3d',DARK='#0d0a1a';
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1080,1920);
+ {const g=ctx.createLinearGradient(359.6,-63.2,720.4,1983.2);
+  g.addColorStop(0,'#241a4a');g.addColorStop(.55,'#16112a');g.addColorStop(1,'#2a1030');ctx.fillStyle=g;ctx.fillRect(0,0,1080,1920)}
+ const hole=(x,y,w,h,r)=>{rr(x,y,w,h,r);if(clr){ctx.globalCompositeOperation='destination-out';ctx.fillStyle='#000'}else ctx.fillStyle=DARK;ctx.fill();ctx.globalCompositeOperation='source-over'};
+
+ /* dekorasi */
+ if($('decoOn').checked){
+  glow(150,1730,495,c2,.28);glow(920,1830,537,c1,.22);
+  SP.forEach(([x,y,t,z,k])=>{const col=k?c2:c1;t==='s'?star(x+z*.4,y+z*.5,z*.5,col):plus(x+z*.4,y+z*.5,z*.4,col)});
+  const em=$('emo').value.trim().split(/\s+/).filter(Boolean);const e=em.length?em:['🎮'];
+  SK.forEach(([x,y,z,r],i)=>{
+   const cx=x+z/2,cy=y+z/2;
+   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(cx+6,cy+8,z/2,0,7);ctx.fill();
+   ctx.fillStyle=PANEL;ctx.beginPath();ctx.arc(cx,cy,z/2,0,7);ctx.fill();
+   ctx.strokeStyle=i%2?c2:c1;ctx.lineWidth=6;ctx.beginPath();ctx.arc(cx,cy,z/2-3,0,7);ctx.stroke();
+   ctx.save();ctx.translate(cx,cy);ctx.rotate(r*Math.PI/180);
+   ctx.font=`${Math.round(z*.55)}px ${EF}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';
+   ctx.fillText(e[i%e.length],0,z*.03);ctx.restore();
+  });
+  ctx.save();ctx.translate(540,1373);ctx.rotate(-2.5*Math.PI/180);
+  ctx.fillStyle=c2;ctx.fillRect(-570,-48+8,1140,96);
+  ctx.fillStyle=c1;ctx.fillRect(-570,-48,1140,96);
+  const bt=$('ban').value.toUpperCase();const bs=fit(bt,1000,800,56);
+  ctx.textBaseline='alphabetic';T(bt,0,bs*.35,`800 ${bs}px ${F}`,'#1b1230','center','2px');
+  ctx.restore();
+ }
+ ctx.textBaseline='alphabetic';
+
+ /* atas */
+ ctx.fillStyle=c2;rr(48,56,145,76,8);ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(78,96,8,0,7);ctx.fill();
+ T('LIVE',98,110,`800 40px ${F}`,'#fff','left','2px');
+ T($('sched').value,1032,110,`700 34px ${F}`,MUTE,'right');
+
+ /* facecam */
+ hole(48,130,984,440,14);
+ ctx.strokeStyle=c2;ctx.lineWidth=6;rr(51,133,978,434,12);ctx.stroke();
+ if(!clr)T('AREA FACECAM',540,364,`700 40px ${F}`,MUTE,'center');
+
+ /* judul + nama */
+ T('SEDANG MAIN',48,614,`700 26px ${F}`,c1,'left','3px');
+ const gt=$('game').value.toUpperCase();const gs=fit(gt,560,800,76);
+ T(gt,48,684,`800 ${gs}px ${F}`,'#f4f1ff');
+ const nm=$('name').value;const ns=fit(nm,400,800,60);
+ T(nm,1032,642,`800 ${ns}px ${F}`,'#f4f1ff','right');
+ const tp=$('topic').value,hd=$('handle').value;
+ ctx.font=`700 30px ${F}`;ctx.textAlign='right';
+ let x=1032;
+ if(tp){ctx.fillStyle=MUTE;ctx.fillText(tp,x,682);x-=ctx.measureText(tp).width;ctx.fillText('  •  ',x,682);x-=ctx.measureText('  •  ').width}
+ ctx.fillStyle=c1;ctx.fillText(hd,x,682);
+
+ /* gameplay */
+ hole(48,730,984,553,6);
+ ctx.strokeStyle=c1;ctx.lineWidth=4;rr(50,732,980,549,4);ctx.stroke();
+ ctx.fillStyle=c2;
+ ctx.fillRect(36,718,70,12);ctx.fillRect(36,718,12,70);
+ ctx.fillRect(974,1283,70,12);ctx.fillRect(1032,1225,12,70);
+ if(!clr)T('AREA GAMEPLAY',540,1018,`500 36px ${F}`,MUTE,'center');
 }
-function render(){
- $('oName').textContent=$('name').value;
- $('oGame').textContent=$('game').value;
- $('oHandle').textContent=$('handle').value;
- $('oSched').textContent=$('sched').value;
- $('oTopic').textContent=$('topic').value;
- $('deco').innerHTML=decoHTML();$('deco').querySelector('.ban').textContent=$('ban').value;
- $('deco').classList.toggle('off',!$('decoOn').checked);
- const st=$('stage').style;
- st.setProperty('--acc',$('c1').value);st.setProperty('--acc2',$('c2').value);
- $('stage').classList.toggle('clear',$('clear').checked);
+
+async function init(){
+ try{await Promise.all(['500 36px','700 30px','800 56px'].map(f=>document.fonts.load(`${f} "Barlow Condensed"`)))}catch(e){}
+ draw();
 }
-document.querySelectorAll('.side input').forEach(el=>el.addEventListener('input',render));
-function fit(){
- const s=Math.min((innerHeight-40)/1920,(innerWidth-340-40)/1080,1);
- document.documentElement.style.setProperty('--s',Math.max(s,.15));
-}
-addEventListener('resize',fit);fit();render();
+document.querySelectorAll('.side input').forEach(el=>el.addEventListener('input',draw));
+function fitView(){const s=Math.min((innerHeight-40)/1920,(innerWidth-340-40)/1080,1);document.documentElement.style.setProperty('--s',Math.max(s,.15))}
+addEventListener('resize',fitView);fitView();draw();init();
+
 $('dl').onclick=async()=>{
- const b=$('dl');b.textContent='Memproses…';
- try{
-  await document.fonts.ready;
-  const stage=$('stage');
-  const canvas=await html2canvas(stage,{width:1080,height:1920,scale:1,backgroundColor:null,useCORS:true,
-   onclone:(doc)=>{const s=doc.getElementById('stage');s.style.transform='none';doc.getElementById('holder').style.cssText='width:1080px;height:1920px'}});
+ await init();
+ cv.toBlob(b=>{
   const a=document.createElement('a');
   a.download='overlay-live-'+($('name').value||'live').toLowerCase().replace(/\s+/g,'-')+'.png';
-  a.href=canvas.toDataURL('image/png');a.click();
- }catch(e){alert('Gagal membuat PNG. Pastikan terhubung internet untuk memuat html2canvas.')}
- b.textContent='Download PNG 1080×1920';
+  a.href=URL.createObjectURL(b);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ },'image/png');
 };
 </script>
 </body>
