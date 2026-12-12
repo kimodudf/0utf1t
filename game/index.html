@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay Live TikTok</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{--ink:#16112a;--panel:#211a3d;--line:#3a2f66;--text:#f4f1ff;--mute:#a79fd0;--acc:#ffb020;--acc2:#ff4f7b}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Barlow Condensed',sans-serif;background:#0e0a1c;color:var(--text);display:flex;min-height:100vh}
+.side{width:340px;padding:18px;background:#120d24;border-right:1px solid var(--line);overflow:auto;height:100vh;position:sticky;top:0;flex-shrink:0}
+.side h1{font-size:24px;font-weight:800;margin-bottom:12px}
+.side label{display:block;font-size:14px;color:var(--mute);margin:10px 0 3px}
+.side input[type=text]{width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:#1b1535;color:var(--text);font:600 16px 'Barlow Condensed'}
+.side input[type=color]{width:100%;height:34px;border:0;background:none}
+.grp{border:1px solid var(--line);border-radius:8px;padding:4px 10px 10px;margin-top:12px}
+.grp b{font-size:15px;color:var(--acc)}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:16px}
+.btn{width:100%;margin-top:16px;padding:12px;border:0;border-radius:8px;background:var(--acc);color:#1b1230;font:800 20px 'Barlow Condensed';cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.hint{font-size:13px;color:var(--mute);margin-top:8px;line-height:1.3}
+.view{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:20px;
+ background:repeating-conic-gradient(#1a1430 0 25%,#140f26 0 50%) 0 0/24px 24px}
+.holder{width:calc(1080px*var(--s,.4));height:calc(1920px*var(--s,.4))}
+#stage{width:1080px;height:1920px;position:relative;overflow:hidden;transform:scale(var(--s,.4));transform-origin:0 0;
+ background:linear-gradient(170deg,#241a4a 0%,#16112a 55%,#2a1030 100%);font-family:'Barlow Condensed',sans-serif}
+#stage.clear{background:transparent}
+/* top */
+.top{position:absolute;left:48px;right:48px;top:56px;display:flex;justify-content:space-between;align-items:center}
+.live{display:flex;align-items:center;gap:12px;background:var(--acc2);padding:8px 22px;border-radius:8px;font-weight:800;font-size:40px;letter-spacing:2px}
+.live i{width:16px;height:16px;border-radius:50%;background:#fff}
+.sched{font-weight:700;font-size:34px;color:var(--mute)}
+.title{position:absolute;left:48px;width:560px;top:590px}
+.title .g{font-size:26px;font-weight:700;color:var(--acc);letter-spacing:3px}
+.title .n{font-size:76px;font-weight:800;line-height:1;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* game window */
+.game{position:absolute;left:48px;right:48px;top:730px;height:553px;border:4px solid var(--acc);border-radius:6px}
+#stage:not(.clear) .game{background:#0d0a1a}
+.game::before,.game::after{content:"";position:absolute;width:70px;height:70px;border:12px solid var(--acc2)}
+.game::before{left:-16px;top:-16px;border-right:0;border-bottom:0}
+.game::after{right:-16px;bottom:-16px;border-left:0;border-top:0}
+.game span{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:36px;color:var(--mute);transform:translateY(-50%)}
+#stage.clear .game span{display:none}
+/* facecam */
+.cam{position:absolute;left:48px;right:48px;top:130px;height:440px;border-radius:14px;border:6px solid var(--acc2);background:#0d0a1a;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:40px;font-weight:700}
+#stage.clear .cam{background:transparent}
+.who{position:absolute;right:48px;width:400px;top:590px;text-align:right}
+.who .h{font-size:60px;font-weight:800;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .t{font-size:30px;color:var(--mute);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .t b{color:var(--acc)}
+/* dekorasi */
+#deco{position:absolute;inset:0;pointer-events:none}
+#deco.off{display:none}
+.glow{position:absolute;border-radius:50%}
+.ban{position:absolute;left:-30px;right:-30px;top:1325px;height:96px;transform:rotate(-2.5deg);background:var(--acc);color:#1b1230;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:56px;letter-spacing:2px;text-transform:uppercase;white-space:nowrap;box-shadow:0 8px 0 var(--acc2)}
+.stk{position:absolute;border-radius:50%;background:var(--panel);border:6px solid var(--acc);display:flex;align-items:center;justify-content:center;box-shadow:6px 8px 0 rgba(0,0,0,.35);font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;line-height:1}
+.stk.b{border-color:var(--acc2)}
+.sp{position:absolute;font-weight:800;line-height:1}
+/* bottom: zona aman komentar TikTok dibiarkan kosong */
+.foot{position:absolute;left:48px;right:48px;bottom:40px;display:flex;justify-content:space-between;font-size:34px;font-weight:700;color:var(--mute)}
+</style>
+</head>
+<body>
+<aside class="side">
+ <h1>Overlay Live TikTok</h1>
+ <label>Nama streamer</label><input type="text" id="name" value="KIMOD">
+ <label>Judul game</label><input type="text" id="game" value="Mobile Legends">
+ <label>Handle TikTok</label><input type="text" id="handle" value="@ikimods">
+ <label>Jadwal live</label><input type="text" id="sched" value="Tiap malam 20.00 WIB">
+ <label>Sesi / topik</label><input type="text" id="topic" value="Push rank Mythic">
+ <label>Warna utama</label><input type="color" id="c1" value="#ffb020">
+ <label>Warna kedua</label><input type="color" id="c2" value="#ff4f7b">
+ <div class="grp"><b>Dekorasi (area kosong)</b>
+<label class="chk"><input type="checkbox" id="decoOn" checked> Tampilkan dekorasi</label>
+<label>Teks banner</label><input type="text" id="ban" value="Jangan lupa follow &amp; like!">
+<label>Emoji stiker (pisah spasi)</label><input type="text" id="emo" value="🎮 🔥 💎 ⚡ 👑 🏆 🎯 💥">
+</div>
+ <label class="chk"><input type="checkbox" id="clear"> Latar transparan (untuk overlay)</label>
+ <button class="btn" id="dl">Download PNG 1080×1920</button>
+ <p class="hint">Ukuran 9:16 sesuai TikTok Live. Facecam di atas, gameplay di bawahnya. Dekorasi mengisi area bawah; matikan lewat panel kalau tidak perlu. Kalau mode transparan dipakai, PNG bisa ditumpuk di TikTok LIVE Studio.</p>
+</aside>
+<main class="view"><div class="holder" id="holder">
+<div id="stage">
+ <div id="deco"></div>
+ <div class="top"><div class="live"><i></i>LIVE</div><div class="sched" id="oSched"></div></div>
+ <div class="cam">AREA FACECAM</div>
+ <div class="title"><div class="g">SEDANG MAIN</div><div class="n" id="oGame"></div></div>
+ <div class="who"><div class="h" id="oName"></div><div class="t"><b id="oHandle"></b> &nbsp;•&nbsp; <span id="oTopic"></span></div></div>
+ <div class="game"><span>AREA GAMEPLAY</span></div>
+</div></div></main>
+<script>
+const $=id=>document.getElementById(id);
+
+const SK=[[50,1450,150,-12],[235,1500,112,9],[385,1440,132,-6],[560,1505,104,13],[690,1435,146,8],[880,1480,118,-11],[140,1625,96,7],[800,1625,100,-9]];
+const SP=[[40,1560,'✦',54,0],[1000,1400,'✦',44,1],[330,1625,'+',60,1],[560,1640,'✦',40,0],[960,1600,'+',56,0],[20,1700,'✦',44,1],[1010,1690,'✦',50,0],[470,1700,'+',48,1]];
+function decoHTML(){
+ const em=($('emo').value.trim().split(/\s+/).filter(Boolean));
+ const e=em.length?em:['🎮'];
+ let h='<div class="glow" style="left:-200px;top:1380px;width:700px;height:700px;background:radial-gradient(circle,var(--acc2) 0%,transparent 62%);opacity:.28"></div>'
+  +'<div class="glow" style="right:-220px;top:1450px;width:760px;height:760px;background:radial-gradient(circle,var(--acc) 0%,transparent 62%);opacity:.22"></div>';
+ h+=SP.map(([x,y,c,z,k])=>`<div class="sp" style="left:${x}px;top:${y}px;font-size:${z}px;color:var(${k?'--acc2':'--acc'})">${c}</div>`).join('');
+ h+=SK.map(([x,y,z,r],i)=>`<div class="stk${i%2?' b':''}" style="left:${x}px;top:${y}px;width:${z}px;height:${z}px;font-size:${Math.round(z*.55)}px;transform:rotate(${r}deg)">${e[i%e.length]}</div>`).join('');
+ h+=`<div class="ban"></div>`;
+ return h;
+}
+function render(){
+ $('oName').textContent=$('name').value;
+ $('oGame').textContent=$('game').value;
+ $('oHandle').textContent=$('handle').value;
+ $('oSched').textContent=$('sched').value;
+ $('oTopic').textContent=$('topic').value;
+ $('deco').innerHTML=decoHTML();$('deco').querySelector('.ban').textContent=$('ban').value;
+ $('deco').classList.toggle('off',!$('decoOn').checked);
+ const st=$('stage').style;
+ st.setProperty('--acc',$('c1').value);st.setProperty('--acc2',$('c2').value);
+ $('stage').classList.toggle('clear',$('clear').checked);
+}
+document.querySelectorAll('.side input').forEach(el=>el.addEventListener('input',render));
+function fit(){
+ const s=Math.min((innerHeight-40)/1920,(innerWidth-340-40)/1080,1);
+ document.documentElement.style.setProperty('--s',Math.max(s,.15));
+}
+addEventListener('resize',fit);fit();render();
+$('dl').onclick=async()=>{
+ const b=$('dl');b.textContent='Memproses…';
+ try{
+  await document.fonts.ready;
+  const stage=$('stage');
+  const canvas=await html2canvas(stage,{width:1080,height:1920,scale:1,backgroundColor:null,useCORS:true,
+   onclone:(doc)=>{const s=doc.getElementById('stage');s.style.transform='none';doc.getElementById('holder').style.cssText='width:1080px;height:1920px'}});
+  const a=document.createElement('a');
+  a.download='overlay-live-'+($('name').value||'live').toLowerCase().replace(/\s+/g,'-')+'.png';
+  a.href=canvas.toDataURL('image/png');a.click();
+ }catch(e){alert('Gagal membuat PNG. Pastikan terhubung internet untuk memuat html2canvas.')}
+ b.textContent='Download PNG 1080×1920';
+};
+</script>
+</body>
+</html>
