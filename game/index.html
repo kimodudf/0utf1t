@@ -13,6 +13,7 @@ body{font-family:'Barlow Condensed',sans-serif;background:#0e0a1c;color:var(--te
 .side h1{font-size:24px;font-weight:800;margin-bottom:12px}
 .side label{display:block;font-size:14px;color:var(--mute);margin:10px 0 3px}
 .side input[type=text]{width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:#1b1535;color:var(--text);font:600 16px 'Barlow Condensed'}
+.side select{width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:#1b1535;color:var(--text);font:600 16px 'Barlow Condensed'}
 .side input[type=color]{width:100%;height:34px;border:0;background:none}
 .grp{border:1px solid var(--line);border-radius:8px;padding:4px 10px 10px;margin-top:12px}
 .grp b{font-size:15px;color:var(--acc)}
@@ -36,60 +37,40 @@ body{font-family:'Barlow Condensed',sans-serif;background:#0e0a1c;color:var(--te
  <label>Sesi / topik</label><input type="text" id="topic" value="Push rank Mythic">
  <label>Warna utama</label><input type="color" id="c1" value="#ffb020">
  <label>Warna kedua</label><input type="color" id="c2" value="#ff4f7b">
- <div class="grp"><b>Dekorasi (area kosong)</b>
-  <label class="chk"><input type="checkbox" id="decoOn" checked> Tampilkan dekorasi</label>
-  <label>Teks banner</label><input type="text" id="ban" value="Jangan lupa follow & like!">
-  <label>Emoji stiker (pisah spasi)</label><input type="text" id="emo" value="🎮 🔥 💎 ⚡ 👑 🏆 🎯 💥">
+ <div class="grp"><b>Gradasi latar</b>
+  <label>Pilihan warna</label>
+  <select id="bgp">
+   <option value="ungu">Ungu malam</option><option value="biru">Biru laut</option><option value="hijau">Hijau hutan</option>
+   <option value="merah">Merah api</option><option value="pink">Pink senja</option><option value="oranye">Oranye senja</option>
+   <option value="hitam">Hitam elegan</option><option value="custom">Kustom</option>
+  </select>
+  <label>Warna atas</label><input type="color" id="b1" value="#241a4a">
+  <label>Warna tengah</label><input type="color" id="b2" value="#16112a">
+  <label>Warna bawah</label><input type="color" id="b3" value="#2a1030">
  </div>
- <label class="chk"><input type="checkbox" id="clear"> Area facecam &amp; gameplay transparan</label>
+ <label class="chk"><input type="checkbox" id="clear"> Area facecam, gameplay &amp; gambar transparan</label>
  <button class="btn" id="dl">Download PNG 1080×1920</button>
- <p class="hint">Kalau area facecam &amp; gameplay dibuat transparan, hanya dua kotak itu yang bolong di PNG; latar, banner, dan stiker tetap ada. Pratinjau digambar langsung di kanvas 1080×1920, jadi PNG sama persis dengan tampilannya.</p>
+ <p class="hint">Kalau area facecam, gameplay &amp; gambar dibuat transparan, hanya ketiga kotak itu yang bolong di PNG; latar dan teks tetap ada. Pratinjau digambar langsung di kanvas 1080×1920, jadi PNG sama persis dengan tampilannya.</p>
 </aside>
 <main class="view"><canvas id="cv" width="1080" height="1920"></canvas></main>
 <script>
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const F='"Barlow Condensed",sans-serif';
-const EF="'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif";
-const SK=[[50,1450,150,-12],[235,1500,112,9],[385,1440,132,-6],[560,1505,104,13],[690,1435,146,8],[880,1480,118,-11],[140,1625,96,7],[800,1625,100,-9]];
-const SP=[[40,1560,'s',54,0],[1000,1400,'s',44,1],[330,1625,'p',60,1],[560,1640,'s',40,0],[960,1600,'p',56,0],[20,1700,'s',44,1],[1010,1690,'s',50,0],[470,1700,'p',48,1]];
+const BG={ungu:['#241a4a','#16112a','#2a1030'],biru:['#12306b','#0b1b3d','#0a2a4a'],hijau:['#14402f','#0c2018','#0f3a2c'],merah:['#5a1420','#26101a','#3a1208'],pink:['#5a2060','#2a1240','#6a2a3a'],oranye:['#5a2a12','#231218','#4a1a30'],hitam:['#2a2a2e','#111113','#1c1c20']};
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function rgba(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
 function T(t,x,y,font,col,al='left',ls='0px'){ctx.font=font;ctx.fillStyle=col;ctx.textAlign=al;ctx.letterSpacing=ls;ctx.fillText(t,x,y);ctx.letterSpacing='0px'}
 function fit(t,w,wt,size,min=24){ctx.letterSpacing='0px';do{ctx.font=`${wt} ${size}px ${F}`;if(ctx.measureText(t).width<=w)break;size-=2}while(size>min);return size}
-function glow(x,y,r,c,a){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(c,a));g.addColorStop(.62,rgba(c,0));ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}
-function star(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y-r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.quadraticCurveTo(x,y,x,y+r);ctx.quadraticCurveTo(x,y,x-r,y);ctx.quadraticCurveTo(x,y,x,y-r);ctx.fill()}
-function plus(x,y,r,c){const t=r*.4;ctx.fillStyle=c;rr(x-r,y-t/2,2*r,t,t/2);ctx.fill();rr(x-t/2,y-r,t,2*r,t/2);ctx.fill()}
 
 function draw(){
  const c1=$('c1').value,c2=$('c2').value,clr=$('clear').checked;
  const MUTE='#a79fd0',PANEL='#211a3d',DARK='#0d0a1a';
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1080,1920);
  {const g=ctx.createLinearGradient(359.6,-63.2,720.4,1983.2);
-  g.addColorStop(0,'#241a4a');g.addColorStop(.55,'#16112a');g.addColorStop(1,'#2a1030');ctx.fillStyle=g;ctx.fillRect(0,0,1080,1920)}
+  g.addColorStop(0,$('b1').value);g.addColorStop(.55,$('b2').value);g.addColorStop(1,$('b3').value);ctx.fillStyle=g;ctx.fillRect(0,0,1080,1920)}
  const hole=(x,y,w,h,r)=>{rr(x,y,w,h,r);if(clr){ctx.globalCompositeOperation='destination-out';ctx.fillStyle='#000'}else ctx.fillStyle=DARK;ctx.fill();ctx.globalCompositeOperation='source-over'};
 
- /* dekorasi */
- if($('decoOn').checked){
-  glow(150,1730,495,c2,.28);glow(920,1830,537,c1,.22);
-  SP.forEach(([x,y,t,z,k])=>{const col=k?c2:c1;t==='s'?star(x+z*.4,y+z*.5,z*.5,col):plus(x+z*.4,y+z*.5,z*.4,col)});
-  const em=$('emo').value.trim().split(/\s+/).filter(Boolean);const e=em.length?em:['🎮'];
-  SK.forEach(([x,y,z,r],i)=>{
-   const cx=x+z/2,cy=y+z/2;
-   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(cx+6,cy+8,z/2,0,7);ctx.fill();
-   ctx.fillStyle=PANEL;ctx.beginPath();ctx.arc(cx,cy,z/2,0,7);ctx.fill();
-   ctx.strokeStyle=i%2?c2:c1;ctx.lineWidth=6;ctx.beginPath();ctx.arc(cx,cy,z/2-3,0,7);ctx.stroke();
-   ctx.save();ctx.translate(cx,cy);ctx.rotate(r*Math.PI/180);
-   ctx.font=`${Math.round(z*.55)}px ${EF}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';
-   ctx.fillText(e[i%e.length],0,z*.03);ctx.restore();
-  });
-  ctx.save();ctx.translate(540,1373);ctx.rotate(-2.5*Math.PI/180);
-  ctx.fillStyle=c2;ctx.fillRect(-570,-48+8,1140,96);
-  ctx.fillStyle=c1;ctx.fillRect(-570,-48,1140,96);
-  const bt=$('ban').value.toUpperCase();const bs=fit(bt,1000,800,56);
-  ctx.textBaseline='alphabetic';T(bt,0,bs*.35,`800 ${bs}px ${F}`,'#1b1230','center','2px');
-  ctx.restore();
- }
  ctx.textBaseline='alphabetic';
 
  /* atas */
@@ -122,6 +103,11 @@ function draw(){
  ctx.fillRect(36,718,70,12);ctx.fillRect(36,718,12,70);
  ctx.fillRect(974,1283,70,12);ctx.fillRect(1032,1225,12,70);
  if(!clr)T('AREA GAMEPLAY',540,1018,`500 36px ${F}`,MUTE,'center');
+
+ /* area gambar */
+ hole(48,1340,984,460,14);
+ ctx.strokeStyle=c1;ctx.lineWidth=6;rr(51,1343,978,454,12);ctx.stroke();
+ if(!clr)T('AREA GAMBAR',540,1580,`700 40px ${F}`,MUTE,'center');
 }
 
 async function init(){
@@ -129,6 +115,8 @@ async function init(){
  draw();
 }
 document.querySelectorAll('.side input').forEach(el=>el.addEventListener('input',draw));
+['b1','b2','b3'].forEach(i=>$(i).addEventListener('input',()=>{$('bgp').value='custom'}));
+$('bgp').addEventListener('change',e=>{const c=BG[e.target.value];if(c){['b1','b2','b3'].forEach((id,k)=>$(id).value=c[k])}draw()});
 function fitView(){const s=Math.min((innerHeight-40)/1920,(innerWidth-340-40)/1080,1);document.documentElement.style.setProperty('--s',Math.max(s,.15))}
 addEventListener('resize',fitView);fitView();draw();init();
 
