@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promo Inspirasi Outfit JKT48 – 1080x1920</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0f1a;overflow:hidden;font-family:'Poppins',system-ui,sans-serif}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1080px;height:1920px;position:relative;overflow:hidden;flex:none;transform-origin:center;
+ background:radial-gradient(circle at 50% 30%,#5a7bd6 0%,#4262B2 45%,#1c2c58 100%);color:#fff}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+
+/* judul atas */
+#title{position:absolute;top:110px;left:0;right:0;text-align:center;opacity:0;transform:translateY(-40px);transition:all .7s cubic-bezier(.2,.8,.2,1)}
+#title small{display:inline-block;background:#fff;color:#4262B2;font-weight:700;font-size:34px;padding:10px 28px;letter-spacing:4px}
+#title h1{font-size:104px;line-height:1.02;margin-top:30px;font-weight:800;text-transform:uppercase}
+#title h1 span{color:#ffd84a}
+.on #title,#title.show{opacity:1;transform:none}
+
+/* hp */
+#phone{position:absolute;left:150px;top:470px;width:780px;height:1100px;border:14px solid #0b0f1a;border-radius:70px;background:#fff;overflow:hidden;
+ box-shadow:0 60px 120px rgba(0,0,0,.55);transform:translateY(1500px) rotate(6deg);transition:transform 1s cubic-bezier(.2,.9,.25,1)}
+#phone.show{transform:none}
+.bar{height:96px;background:#fff;border-bottom:4px solid #111;display:flex;align-items:center;justify-content:space-between;padding:0 30px;color:#111;position:relative;z-index:3}
+.bar b{font-size:28px;letter-spacing:1px;text-transform:uppercase}
+.bar i{font-style:normal;font-size:20px;color:#4262B2;border:2px solid #4262B2;padding:4px 10px}
+.search{margin:20px 24px 0;border:3px solid #111;height:64px;display:flex;align-items:center;padding:0 20px;font-size:24px;color:#111;background:#fff;position:relative;z-index:3}
+.search em{display:inline-block;width:3px;height:30px;background:#111;margin-left:3px;animation:bl .6s infinite}
+@keyframes bl{50%{opacity:0}}
+.chips{display:flex;gap:12px;padding:18px 24px;background:#fff;position:relative;z-index:3;white-space:nowrap}
+.chip{border:3px solid #111;padding:8px 20px;font-size:21px;font-weight:700;color:#111;text-transform:uppercase;transition:.3s}
+.chip.act{background:#4262B2;border-color:#4262B2;color:#fff}
+#feed{position:absolute;left:0;right:0;top:300px;padding:0 24px;display:grid;grid-template-columns:1fr 1fr;gap:20px;transition:transform 3.2s cubic-bezier(.45,.05,.3,1)}
+.card{border:3px solid #111;background:#fff;color:#111;position:relative;transition:.4s}
+.thumb{aspect-ratio:1;overflow:hidden;position:relative}
+.sl{display:flex;width:200%;height:100%;transition:transform .6s cubic-bezier(.6,0,.2,1)}
+.sl div{width:50%;display:flex;align-items:center;justify-content:center;font-size:90px}
+.arrow{position:absolute;right:0;top:50%;transform:translateY(-50%);background:#111;color:#fff;width:48px;height:70px;display:flex;align-items:center;justify-content:center;font-size:30px}
+.info{padding:12px 14px;border-top:3px solid #111}
+.badge{display:inline-block;font-size:15px;border:2px solid #111;padding:2px 8px;margin-bottom:6px;text-transform:uppercase}
+.name{font-weight:700;font-size:22px;line-height:1.2}
+.cta{margin-top:10px;background:#111;color:#fff;font-size:17px;padding:8px;text-align:center;letter-spacing:1px}
+.card.hit{transform:scale(1.06);box-shadow:0 0 0 6px #ffd84a;z-index:5}
+.card.hit .cta{background:#ee4d2d}
+#tap{position:absolute;width:90px;height:90px;border-radius:50%;background:rgba(255,216,74,.7);border:4px solid #fff;left:560px;top:760px;opacity:0;z-index:9;transform:scale(1.8)}
+#tap.go{animation:tap 1s ease forwards}
+@keyframes tap{0%{opacity:0;transform:scale(1.8)}35%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.6)}}
+#shopee{position:absolute;left:0;right:0;bottom:0;height:150px;background:#ee4d2d;color:#fff;font-weight:800;font-size:38px;display:flex;align-items:center;justify-content:center;transform:translateY(160px);transition:.5s;z-index:6}
+#shopee.show{transform:none}
+
+/* subtitle */
+#sub{position:absolute;left:60px;right:60px;top:1630px;text-align:center;font-size:54px;font-weight:700;line-height:1.25;min-height:140px;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+#sub b{color:#ffd84a}
+
+/* penutup */
+#end{position:absolute;inset:0;background:#4262B2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .6s;z-index:20}
+#end.show{opacity:1}
+#end p{font-size:48px;font-weight:600}
+#end h2{font-size:96px;font-weight:800;margin:30px 0;background:#fff;color:#4262B2;padding:20px 40px;transform:scale(.7);transition:transform .7s cubic-bezier(.2,1.5,.3,1)}
+#end.show h2{transform:none}
+#end .pulse{animation:pu 1s infinite alternate}
+@keyframes pu{to{transform:scale(1.06)}}
+#wm{position:absolute;bottom:50px;left:0;right:0;text-align:center;font-size:30px;opacity:.85;z-index:30}
+
+/* kontrol */
+#ctl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.65);z-index:99;flex-direction:column;gap:18px;color:#fff;text-align:center;padding:20px}
+#ctl button{font:700 24px 'Poppins',sans-serif;background:#ffd84a;border:0;padding:18px 44px;cursor:pointer}
+#ctl small{opacity:.8;max-width:420px}
+#ctl button.alt{background:#fff;color:#4262B2}
+#ctl #st{min-height:24px;font-size:15px;color:#ffd84a}
+#ctl.hide{display:none}
+</style>
+</head>
+<body>
+<div id="wrap">
+ <div id="stage">
+  <div id="title"><small class="mono">INFO BARU • OUTFIT.OSHITIVE.COM</small>
+   <h1>Inspirasi<br><span>Outfit</span><br>Member JKT48</h1></div>
+
+  <div id="phone">
+   <div class="bar"><b>Inspirasi Outfit JKT48</b><i class="mono">outfit.oshitive.com</i></div>
+   <div class="search mono"><span id="q"></span><em></em></div>
+   <div class="chips"><span class="chip act">Semua</span><span class="chip">Atasan</span><span class="chip">Bawahan</span><span class="chip">Aksesoris</span><span class="chip">Sepatu</span><span class="chip">Parfum</span></div>
+   <div id="feed"></div>
+   <div id="shopee">🛒 BELI LEWAT SHOPEE</div>
+  </div>
+  <div id="tap"></div>
+
+  <div id="sub"></div>
+  <div id="wm">@oshitive • Saluran WhatsApp OSHITIVE</div>
+
+  <div id="end"><p>Kunjungi sekarang</p><h2 class="mono pulse">outfit.oshitive.com</h2><p>Inspirasi Outfit Member JKT48</p></div>
+ </div>
+</div>
+
+<div id="ctl">
+ <button id="go">▶ Putar Animasi (dengan suara)</button>
+ <button id="dl" class="alt">⬇ Download Video</button>
+ <div id="st"></div>
+ <small>Durasi ±14 detik, rasio 1080 × 1920. Saat klik Download Video, pilih <b>Tab ini</b> dan centang <b>Bagikan audio tab</b>, lalu tunggu sampai selesai.</small>
+</div>
+
+<script>
+/* ---------- DATA KARTU (ganti 'img' dengan URL foto asli jika mau) ---------- */
+const items=[
+ {m:'MEMBER A',c:'Atasan',n:'Oversized Tee Street',e:'👕',e2:'🧥',bg:'#e9edf8'},
+ {m:'MEMBER B',c:'Bawahan',n:'Cargo Pants Hitam',e:'👖',e2:'🩳',bg:'#f1f1f1'},
+ {m:'MEMBER C',c:'Sepatu',n:'Chunky Sneakers',e:'👟',e2:'🥿',bg:'#fdf1e0'},
+ {m:'MEMBER D',c:'Aksesoris',n:'Tote Bag Canvas',e:'👜',e2:'🧢',bg:'#e5f3ec'},
+ {m:'MEMBER E',c:'Atasan',n:'Knit Cardigan Soft',e:'🧶',e2:'👚',bg:'#f6e8f0'},
+ {m:'MEMBER F',c:'Parfum',n:'Body Mist Fresh',e:'🧴',e2:'🌸',bg:'#e8f1fb'},
+ {m:'MEMBER G',c:'Bawahan',n:'Pleated Mini Skirt',e:'👗',e2:'👖',bg:'#eee9fb'},
+ {m:'MEMBER H',c:'Aksesoris',n:'Pita Rambut Set',e:'🎀',e2:'✨',bg:'#fde9ea'}
+];
+const feed=document.getElementById('feed');
+feed.innerHTML=items.map(i=>`<div class="card"><div class="thumb" style="background:${i.bg}"><div class="sl"><div>${i.e}</div><div>${i.e2}</div></div><span class="arrow">›</span></div>
+<div class="info"><span class="badge mono">${i.c}</span><div class="mono" style="font-size:16px;opacity:.6">${i.m}</div><div class="name">${i.n}</div><div class="cta mono">LIHAT DI SHOPEE ↗</div></div></div>`).join('');
+const cards=[...feed.children], chips=[...document.querySelectorAll('.chip')];
+
+/* ---------- SUARA ---------- */
+const TEXT='Cari inspirasi outfit member JKT48? Sekarang sudah ada halamannya! Pilih kategori, lihat gaya favoritmu, lalu langsung belanja lewat Shopee. Kunjungi outfit titik oshitive titik com!';
+function speak(){
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(TEXT);
+  u.lang='id-ID'; u.rate=1.08; u.pitch=1.05;
+  const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('id'));
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- TIMELINE (total ±14 dtk) ---------- */
+const $=id=>document.getElementById(id);
+const subs=[
+ [0.2,'Cari inspirasi <b>outfit member JKT48</b>?'],
+ [2.6,'Sekarang sudah ada <b>halamannya!</b>'],
+ [5.0,'Pilih <b>kategori</b>, lihat gaya favoritmu'],
+ [8.6,'Langsung belanja lewat <b>Shopee</b>'],
+ [11.6,'']
+];
+let timers=[];
+const at=(t,f)=>timers.push(setTimeout(f,t*1000));
+function reset(){
+  timers.forEach(clearTimeout);timers=[];
+  ['title','phone','shopee','end'].forEach(i=>$(i).classList.remove('show'));
+  $('sub').innerHTML='';$('q').textContent='';
+  feed.style.transition='none';feed.style.transform='none';void feed.offsetWidth;feed.style.transition='';
+  cards.forEach(c=>{c.classList.remove('hit');c.querySelector('.sl').style.transform='none'});
+  chips.forEach((c,i)=>c.classList.toggle('act',i==0));
+}
+function play(){
+  reset();speak();
+  at(0.1,()=>$('title').classList.add('show'));
+  subs.forEach(([t,h])=>at(t,()=>$('sub').innerHTML=h));
+  at(2.4,()=>$('phone').classList.add('show'));
+  // ketik pencarian
+  'outfit'.split('').forEach((_,k)=>at(4.2+k*.12,()=>$('q').textContent='🔍 '+'outfit'.slice(0,k+1)));
+  // pilih kategori
+  at(5.6,()=>{chips[0].classList.remove('act');chips[1].classList.add('act')});
+  at(6.4,()=>{chips[1].classList.remove('act');chips[2].classList.add('act')});
+  at(7.2,()=>{chips[2].classList.remove('act');chips[4].classList.add('act')});
+  // scroll feed + slide gambar kedua
+  at(5.8,()=>feed.style.transform='translateY(-330px)');
+  at(7.4,()=>cards.slice(0,4).forEach(c=>c.querySelector('.sl').style.transform='translateX(-50%)'));
+  // klik kartu -> shopee
+  at(9.0,()=>{cards[1].classList.add('hit');$('tap').style.left='300px';$('tap').style.top='640px';$('tap').classList.remove('go');void $('tap').offsetWidth;$('tap').classList.add('go')});
+  at(9.6,()=>$('shopee').classList.add('show'));
+  // penutup
+  at(11.6,()=>$('end').classList.add('show'));
+  at(14.4,()=>{$('ctl').classList.remove('hide');$('go').textContent='↻ Putar Ulang'});
+  at(14.6,()=>{if(window.__onEnd)window.__onEnd()});
+}
+$('go').onclick=()=>{$('ctl').classList.add('hide');play()};
+
+/* ---------- DOWNLOAD VIDEO (rekam tab + suara, dipotong tepat ke area animasi) ---------- */
+$('dl').onclick=async()=>{
+  const st=$('st');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){st.textContent='Browser tidak mendukung. Gunakan Chrome/Edge di komputer.';return}
+  try{
+    const stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true,preferCurrentTab:true,selfBrowserSurface:'include'});
+    const vt=stream.getVideoTracks()[0];
+    let cropped=false;
+    try{ if(window.CropTarget){const ct=await CropTarget.fromElement($('stage'));await vt.cropTo(ct);cropped=true} }catch(e){}
+    if(!stream.getAudioTracks().length)st.textContent='Audio tab tidak dibagikan, video akan tanpa suara.';
+    const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+    const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6});
+    const chunks=[];
+    rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+    rec.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+      a.download='promo-outfit-oshitive.webm';
+      document.body.appendChild(a);a.click();a.remove();
+      window.__onEnd=null;
+      $('ctl').classList.remove('hide');
+      st.textContent='Selesai! Video .webm sudah diunduh.'+(cropped?'':' (Area tidak terpotong otomatis, potong ke 9:16 saat edit.)');
+    };
+    window.__onEnd=()=>rec.state!=='inactive'&&rec.stop();
+    $('ctl').classList.add('hide');
+    rec.start();
+    setTimeout(play,400);
+  }catch(e){st.textContent='Perekaman dibatalkan.'}
+};
+
+/* skala stage agar muat di layar */
+function fit(){const s=Math.min(innerWidth/1080,innerHeight/1920);$('stage').style.transform='scale('+s+')'}
+addEventListener('resize',fit);fit();
+speechSynthesis&&speechSynthesis.getVoices();
+</script>
+</body>
+</html>
